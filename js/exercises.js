@@ -112,8 +112,13 @@ RU.ex = (() => {
     if (mod === "hand") return { type: "trace", mod, key, letter: letter.up, text: Math.random() < 0.5 ? letter.low : letter.up, style: S.state.mod.hand.acc > 0.7 && Math.random() < 0.5 ? "cursive" : "print" };
     if (mod === "speak") return { type: "speak", mod, key, letter: letter.up, text: letter.ex[0], meaning: mean(letter.ex) };
     if (mod === "listen") {
-      const opts = U.shuffle([letter, ...U.sample(peers, 3)]);
-      return { type: "mc", mod, key, letter: letter.up, say: letter.ex[0], prompt: `<p class="ex__q">${t("whichLetterStarts")}</p>`, options: opts.map(o => ({ html: `<span class="ru ru--big">${o.up}${o.low}</span>`, v: o.up })), answer: letter.up, reveal: letter.ex[0], meaning: mean(letter.ex), revealHtml: `<b>${letter.up}</b> · ${U.stressHtml(letter.ex[0])}` };
+      // If the example word does not start with this letter, ask which letter is IN the word,
+      // and keep letters that appear in the word out of the wrong options.
+      const word = U.plain(letter.ex[0]).toLowerCase();
+      const starts = word[0] === letter.low;
+      const wrong = starts ? peers : peers.filter(p => !word.includes(p.low));
+      const opts = U.shuffle([letter, ...U.sample(wrong.length >= 3 ? wrong : peers, 3)]);
+      return { type: "mc", mod, key, letter: letter.up, say: letter.ex[0], prompt: `<p class="ex__q">${t(starts ? "whichLetterStarts" : "whichLetterIn")}</p>`, options: opts.map(o => ({ html: `<span class="ru ru--big">${o.up}${o.low}</span>`, v: o.up })), answer: letter.up, reveal: letter.ex[0], meaning: mean(letter.ex), revealHtml: `<b>${letter.up}</b> · ${U.stressHtml(letter.ex[0])}` };
     }
     if (prod || mod === "write") return { type: "type", mod: "write", key, letter: letter.up, prompt: `<p class="ex__q">${t("typeTheLetter")}</p><p class="ex__meaning">“${U.esc(letter.tr[lang])}” · <small>${U.esc(soundHint(letter, lang))}</small></p>`, answer: letter.low, single: true, sayAfter: letter.ex[0] };
     if (Math.random() < 0.5) {
