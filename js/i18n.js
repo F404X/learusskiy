@@ -136,7 +136,7 @@ RU.i18n = {
     srs: "Memory", srsD: "{n} items are due for review now.",
     streak: "day streak", lettersMastered: "letters mastered", last14: "Last 14 days (XP per day)", units: "Course stages", settings: "Settings",
     tl_auto: "Automatic (fades as you improve)", tl_on: "Always show", tl_off: "Never show",
-    speechRate: "Speech speed", autoplay: "Play audio automatically", yourName: "Your name",
+    voiceLabel: "Russian voice", voiceAuto: "Automatic", speechRate: "Speech speed", autoplay: "Play audio automatically", yourName: "Your name",
     export: "Export progress", import: "Import progress", importError: "This file isn't a valid progress backup.", retakePlacement: "Retake the placement test", reset: "Reset everything", resetConfirm: "Delete all progress? This can't be undone.",
     voiceOk: "Russian voice ready", recOk: "speech checking available", noRecognitionShort: "speech checking unavailable in this browser"
   },
@@ -275,7 +275,7 @@ RU.i18n = {
     srs: "Memória", srsD: "Itens para revisar agora: {n}.",
     streak: "dias seguidos", lettersMastered: "letras dominadas", last14: "Últimos 14 dias (XP por dia)", units: "Etapas do curso", settings: "Configurações",
     tl_auto: "Automática (some conforme você melhora)", tl_on: "Sempre mostrar", tl_off: "Nunca mostrar",
-    speechRate: "Velocidade da voz", autoplay: "Tocar o áudio automaticamente", yourName: "Seu nome",
+    voiceLabel: "Voz em russo", voiceAuto: "Automática", speechRate: "Velocidade da voz", autoplay: "Tocar o áudio automaticamente", yourName: "Seu nome",
     export: "Exportar progresso", import: "Importar progresso", importError: "Este arquivo não é um backup de progresso válido.", retakePlacement: "Refazer o teste de nivelamento", reset: "Apagar tudo", resetConfirm: "Apagar todo o progresso? Não dá para desfazer.",
     voiceOk: "Voz em russo pronta", recOk: "avaliação de fala disponível", noRecognitionShort: "avaliação de fala indisponível neste navegador"
   }

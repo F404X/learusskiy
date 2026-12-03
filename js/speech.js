@@ -15,7 +15,8 @@ RU.speech = (() => {
     if (!voices.length) return;
     voicesChecked = true;
     const ru = voices.filter(v => /^ru/i.test(v.lang));
-    voice = ru.find(v => /google/i.test(v.name)) || ru.find(v => /milena|yuri|irina|svetlana|dariya|natural/i.test(v.name)) || ru[0] || null;
+    const saved = RU.store?.state.settings.voice;
+    voice = (saved && ru.find(v => v.name === saved)) || ru.find(v => /google/i.test(v.name)) || ru.find(v => /milena|yuri|irina|svetlana|dariya|natural/i.test(v.name)) || ru[0] || null;
     listeners.forEach(fn => fn());
   }
   if (synth) {
@@ -24,6 +25,15 @@ RU.speech = (() => {
     setTimeout(() => { voicesChecked = true; pickVoice(); listeners.forEach(fn => fn()); }, 1500);
   }
 
+  // Russian voices installed on this device, for the voice picker.
+  const ruVoices = () => (synth ? synth.getVoices().filter(v => /^ru/i.test(v.lang)) : []);
+  const voiceName = () => voice?.name || "";
+  // Re-pick after the learner chooses a voice (no listeners fired, so the page stays put).
+  const refreshVoice = () => {
+    const l = listeners.splice(0);
+    pickVoice();
+    listeners.push(...l);
+  };
   const canSpeak = () => !!synth;
   const hasVoice = () => !!voice;
   const onVoices = fn => listeners.push(fn);
@@ -81,5 +91,5 @@ RU.speech = (() => {
     return { stop: () => { clearTimeout(timer); if (rec.state !== "inactive") rec.stop(); }, done };
   }
 
-  return { say, canSpeak, hasVoice, onVoices, get checked() { return voicesChecked; }, canRecognize, recognize, canRecord, record };
+  return { say, ruVoices, voiceName, refreshVoice, canSpeak, hasVoice, onVoices, get checked() { return voicesChecked; }, canRecognize, recognize, canRecord, record };
 })();

@@ -1149,6 +1149,7 @@
       <section class="card pad settings">
         <p class="eyebrow">${t("settings")}</p>
         <label>${t("translitLabel")}<select data-set="translit">${["auto", "on", "off"].map(v => `<option value="${v}" ${st.settings.translit === v ? "selected" : ""}>${t("tl_" + v)}</option>`).join("")}</select></label>
+        ${RU.speech.ruVoices().length > 1 ? `<label>${t("voiceLabel")}<select data-set="voice"><option value="">${t("voiceAuto")}</option>${RU.speech.ruVoices().map(v => `<option value="${U.esc(v.name)}" ${st.settings.voice === v.name ? "selected" : ""}>${U.esc(v.name)}</option>`).join("")}</select></label>` : ""}
         <label>${t("speechRate")} <input type="range" min="0.5" max="1.2" step="0.05" value="${st.settings.rate}" data-set="rate"> ${W.audioBtn("Привет! Как дела?")}</label>
         <label><input type="checkbox" data-set="autoplay" ${st.settings.autoplay ? "checked" : ""}> ${t("autoplay")}</label>
         <label><input type="checkbox" data-set="phonetic" ${st.settings.phonetic ? "checked" : ""}> ${t("phonetic")} <small class="muted">${t("phoneticHelp")}</small></label>
@@ -1169,6 +1170,7 @@
         const v = e.target.type === "checkbox" ? e.target.checked : e.target.value;
         if (k === "goal") st.goal = +v; else if (k === "name") st.name = String(v).trim(); else st.settings[k] = k === "rate" ? +v : v;
         S.save();
+        if (k === "voice") RU.speech.refreshVoice();
       }
       if (e.target.dataset.act === "import") {
         const f = e.target.files[0]; if (!f) return;
@@ -1191,7 +1193,7 @@
   function voiceStatus() {
     if (!RU.speech.canSpeak()) return W.icon("soundoff") + " " + t("noTts");
     if (!RU.speech.hasVoice()) return W.icon("soundoff") + " " + t("noRuVoice");
-    return W.icon("sound") + " " + t("voiceOk") + (RU.speech.canRecognize() ? " · " + W.icon("mic") + " " + t("recOk") : " · " + t("noRecognitionShort"));
+    return W.icon("sound") + " " + t("voiceOk") + (RU.speech.voiceName() ? ` (${U.esc(RU.speech.voiceName())})` : "") + (RU.speech.canRecognize() ? " · " + W.icon("mic") + " " + t("recOk") : " · " + t("noRecognitionShort"));
   }
 
   /* ---------------- boot ---------------- */

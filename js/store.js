@@ -39,7 +39,7 @@ RU.store = (() => {
     xp: 0,
     streak: { days: 0, last: "" },
     days: {},              // date -> xp earned that day
-    settings: { translit: "auto", rate: 0.9, phonetic: false, autoplay: true }
+    settings: { translit: "auto", voice: "", rate: 0.9, phonetic: false, autoplay: true }
   });
 
   let state = fresh();
