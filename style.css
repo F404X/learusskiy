@@ -586,7 +586,10 @@ select { padding: .45rem .6rem; border: 1px solid var(--line); border-radius: .3
 .activity__day span { width: 100%; max-width: 30px; border-radius: .25rem .25rem 0 0; background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .activity__day span.is-goal { background: var(--accent); }
 .activity__day small { font: .7rem var(--mono); color: var(--muted); }
-.settings { display: grid; gap: .9rem; }
+.settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+.settings > *, .settings label > * { min-width: 0; }
+.settings select, .settings .text-input { max-width: 100%; }
+.settings p, .settings small { overflow-wrap: anywhere; }
 .settings label { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .settings label .text-input { max-width: 260px; min-height: 40px; }
 .settings input[type="range"] { accent-color: var(--accent); }
@@ -611,7 +614,8 @@ select { padding: .45rem .6rem; border: 1px solid var(--line); border-radius: .3
     display: grid; grid-template-columns: repeat(8, 1fr); gap: 0;
     padding: .3rem .2rem calc(.3rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--panel);
   }
-  .nav a { flex-direction: column; justify-content: center; gap: 0; min-height: 50px; font-size: .64rem; text-align: center; }
+  .nav a { flex-direction: column; justify-content: center; gap: 0; min-height: 50px; font-size: .6rem; text-align: center; }
+  .nav a > span { max-width: 100%; overflow: hidden; text-overflow: clip; }
   .nav a.is-active::after { top: -.32rem; bottom: auto; left: 25%; right: 25%; }
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   body.is-focus { padding-bottom: 0; }
@@ -773,3 +777,5 @@ main > section.shell > .back-link:first-child { margin-top: 0; }
 .tt-weak__list .ru { font-size: 1.8rem; font-weight: 600; color: var(--accent); }
 .tt-weak__list small { color: var(--muted); }
 @media (max-width: 860px) { .tt-view { --tt-lh: 2.3rem; font-size: 1.35rem; } .tt-live__main { font-size: 1.6rem; } }
+
+@media (max-width: 380px) { .nav a { font-size: .55rem; } }
