@@ -12,9 +12,9 @@ RU.letterGroups = [
   { id: 3, name: { en: "New shapes, familiar sounds", pt: "Formas novas, sons conhecidos" },
     desc: { en: "Strange shapes, but the sounds already exist in your language.", pt: "Formas estranhas, mas os sons já existem no seu idioma." } },
   { id: 4, name: { en: "New sounds", pt: "Sons novos" },
-    desc: { en: "The real challenge: sounds you'll train your mouth to make.", pt: "O desafio de verdade: sons que você vai treinar a boca para fazer." } },
+    desc: { en: "The real challenge: sounds you'll train your mouth to make.", pt: "O desafio de verdade: sons que sua boca vai precisar aprender." } },
   { id: 5, name: { en: "The signs", pt: "Os sinais" },
-    desc: { en: "Two letters with no sound of their own. They change their neighbours.", pt: "Duas letras sem som próprio. Elas mudam as vizinhas." } }
+    desc: { en: "Two letters with no sound of their own. They change their neighbours.", pt: "Duas letras sem som próprio. Elas mudam as letras vizinhas." } }
 ];
 
 // [upper, lower, group, name, translit EN, translit PT, IPA, example, ex EN, ex PT, sound EN, sound PT]
@@ -51,7 +51,7 @@ RU.letters = [
   ["Ь","ь",5,"мя́гкий знак","'","'","ʲ","соль","salt","sal","Soft sign: no sound and no vowel. It softens the consonant before it, like a tiny 'y'.","Sinal brando: sem som e sem vogal (соль não é 'soli'). Suaviza a consoante anterior, como um 'i' bem leve."],
   ["Э","э",3,"э","e","é","ɛ","э́то","this is","isso é","Like 'e' in bet.","Como o 'é' de café."],
   ["Ю","ю",4,"ю","yu","iu","ju","юг","south","sul","Like the word 'you'. After a consonant it softens it: люблю.","Como o 'iu' de 'viu', numa só sílaba. Depois de consoante, suaviza-a: люблю."],
-  ["Я","я",4,"я","ya","ia","ja","я́блоко","apple","maçã","Like 'ya' in yard. Unstressed, it weakens to 'yi'. Looks like a backwards R.","Como 'iá' de 'iaiá'. Sem acento, soa quase 'ii'. Parece um R ao contrário. Também significa 'eu'!"]
+  ["Я","я",4,"я","ya","ia","ja","я́блоко","apple","maçã","Like 'ya' in yard. Unstressed, it weakens to 'yi'. Looks like a backwards R.","Como 'iá' de 'iaiá'. Sem acento, soa quase 'i'. Parece um R ao contrário. Também significa 'eu'!"]
 ].map(([up, low, group, name, trEn, trPt, ipa, ex, exEn, exPt, sEn, sPt]) => ({
   up, low, group, name, tr: { en: trEn, pt: trPt }, ipa,
   ex: [ex, exEn, exPt], sound: { en: sEn, pt: sPt }
@@ -59,7 +59,7 @@ RU.letters = [
 
 RU.letterTips = {
   "Ы": { en: "Trick: say 'oo' and, without moving your tongue, spread your lips into a smile.", pt: "Truque: diga 'u' e, sem mexer a língua, abra os lábios num sorriso." },
-  "Р": { en: "Trick: the quick tongue tap in American 'butter' or 'ladder' is one р. Repeat it fast several times to make it trill.", pt: "Truque: o 'r' de 'caro' é um р só. Repita 'ra-ra-ra' bem rápido, com a ponta da língua atrás dos dentes de cima, até vibrar." },
+  "Р": { en: "Trick: the quick tongue tap in American 'butter' or 'ladder' is one р. Repeat it fast several times to make it trill.", pt: "Truque: o 'r' de 'caro' é uma única batida de р. Repita 'ra-ra-ra' bem rápido, com a ponta da língua atrás dos dentes de cima, até vibrar." },
   "Х": { en: "Trick: start to say 'k', but let the air hiss through instead of stopping it, like clearing your throat softly.", pt: "Truque: comece a dizer 'c' de 'casa', mas deixe o ar passar raspando em vez de fechar a garganta." },
   "Щ": { en: "Trick: smile and say 'sh' with the middle of your tongue high, holding it longer than ш.", pt: "Truque: sorria e diga 'ch' com o meio da língua alto, segurando mais tempo que o ш." },
   "Ж": { en: "Trick: say ш and add voice (buzz) to it.", pt: "Truque: diga ш e ligue a voz, como quem passa de 'ch' para 'j'." },

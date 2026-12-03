@@ -165,7 +165,7 @@ RU.i18n = {
 
     homeTitle: "vamos de russo hoje?", dailyGoal: "Meta diária (XP)", days: "dias seguidos",
     continueEyebrow: "A seguir", continueHint: "Aprenda as palavras e a gramática, depois pratique do seu jeito.",
-    start: "Começar", courseDone: "Você concluiu o curso!", courseDoneHint: "Mantenha tudo fresco na memória com a Revisão e continue escrevendo no Estúdio de escrita.",
+    start: "Começar", courseDone: "Você concluiu o curso!", courseDoneHint: "Mantenha tudo na memória com a Revisão e continue escrevendo no Estúdio de escrita.",
     forYou: "Sugerido para você", recsTitle: "Recomendações", recsEmpty: "Conclua uma lição e eu começo a fazer sugestões.",
     wordOfDay: "Palavra do dia",
     tileAlphabet: "33 letras, 5 tipos de exercício", tileReview: "Revisão espaçada", tileReviewDue: "itens para revisar hoje", tileSpeak: "Laboratório de pronúncia", tileWrite: "Estúdio de escrita",
@@ -176,7 +176,7 @@ RU.i18n = {
     recRetry: "Refazer: {l}", recRetryD: "Sua última nota foi baixa. Tentar de novo ajuda a fixar.",
     recReview: "Revisar itens ({n})", recReviewD: "Você está prestes a esquecê-los. Revise agora para fixar.",
     recTestout: "Pular etapa: {l}", recTestoutD: "Você está indo rápido. Faça um teste curto para liberar esta lição e avançar.",
-    recLetters: "Praticar: {l}", recLettersD: "Estas letras ainda confundem você.",
+    recLetters: "Praticar: {l}", recLettersD: "Você ainda confunde estas letras.",
     recWeak: "Reforçar: {l}", recWeakD: "Você está começando a esquecer as palavras desta lição.",
     recModality: "Treine sua {m}", recModalityD: "É a sua habilidade mais fraca. Um pouco de prática já ajuda muito.",
     recNotebook: "Escreva algumas linhas", recNotebookD: "Escrevendo, as palavras passam a ser suas.",
