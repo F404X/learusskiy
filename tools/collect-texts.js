@@ -2,7 +2,7 @@
 // The text is normalised exactly like RU.speech.say does (no stress marks, dashes as commas).
 const vm = require("vm"), fs = require("fs"), path = require("path");
 global.window = global;
-for (const f of ["util", "alphabet", "course"]) vm.runInThisContext(fs.readFileSync(path.join(__dirname, "..", "js", f + ".js"), "utf8"));
+for (const f of ["util", "alphabet", "course", "course-b1"]) vm.runInThisContext(fs.readFileSync(path.join(__dirname, "..", "js", f + ".js"), "utf8"));
 const norm = s => RU.util.plain(s).replace(/[—–]/g, ",").trim();
 const out = new Set();
 const add = s => { const n = norm(String(s)); if (n && /[А-Яа-яЁё]/.test(n)) out.add(n); };
