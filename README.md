@@ -13,3 +13,18 @@ Open `index.html` through any static server (for example `python3 -m http.server
 - **Adaptive learning:** it tracks accuracy and speed for reading, listening, writing, speaking and handwriting. Sessions lean toward how you learn best while still training your weak spot. Session length and difficulty follow your pace. Spaced repetition schedules reviews, transliteration hints fade as you improve, and you can take a placement test or test out of lessons.
 
 Progress is saved in `localStorage`, and you can export or import it from the Progress page.
+
+## Natural voice clips (optional)
+
+By default the site speaks with the voice installed on the learner's device, which can sound poor
+(especially for single letters). To use good neural voices instead, generate audio files once:
+
+```bash
+pip install edge-tts
+python tools/make-audio.py          # ~620 short mp3 files in audio/ (about 10 MB) + audio/manifest.json
+git add audio && git commit -m "Add voice clips" && git push
+```
+
+The site plays a clip when one exists for the text and falls back to the device voice otherwise, so
+you can regenerate any time after adding lessons (only new texts are generated). Use `--voice ru-RU-DmitryNeural`
+for a male voice or `--rate=-15%` for slower speech.

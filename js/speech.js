@@ -34,17 +34,49 @@ RU.speech = (() => {
     pickVoice();
     listeners.push(...l);
   };
-  const canSpeak = () => !!synth;
-  const hasVoice = () => !!voice;
+  /* Pre-generated audio clips (audio/manifest.json maps a text to an mp3, see tools/make-audio.py).
+     They sound much better than a device voice, so they win whenever one exists. */
+  let clips = {};
+  let clipCount = 0;
+  let player = null;
+  fetch("audio/manifest.json").then(r => (r.ok ? r.json() : {})).then(m => {
+    clips = m || {};
+    clipCount = Object.keys(clips).length;
+    if (clipCount) { voicesChecked = true; listeners.forEach(fn => fn()); }
+  }).catch(() => { /* no clips: the browser voice is used */ });
+
+  const clean = text => RU.util.plain(text).replace(/[—–]/g, ",").trim();
+  const hasClips = () => clipCount > 0;
+  function stop() {
+    synth?.cancel();
+    if (player) { player.onended = player.onerror = null; player.pause(); player = null; }
+  }
+
+  const canSpeak = () => !!synth || clipCount > 0;
+  const hasVoice = () => !!voice || clipCount > 0;
   const onVoices = fn => listeners.push(fn);
 
   function say(text, { rate, onend } = {}) {
+    stop();
+    const file = clips[clean(text)];
+    const wanted = rate ?? RU.store.state.settings.rate;
+    if (file) {
+      const a = player = new Audio("audio/" + file);
+      a.playbackRate = RU.util.clamp(wanted / 0.92, 0.5, 1.5);   // clips are recorded at about 0.92x
+      a.onended = () => { player = null; onend?.(); };
+      a.onerror = () => { player = null; speak(text, wanted, onend); };   // clip missing: use the device voice
+      a.play().catch(() => { player = null; speak(text, wanted, onend); });
+      return;
+    }
+    speak(text, wanted, onend);
+  }
+
+  function speak(text, rate, onend) {
     if (!synth) { onend?.(); return; }
-    synth.cancel();
-    const u = new SpeechSynthesisUtterance(RU.util.plain(text).replace(/[—–]/g, ","));
+    const u = new SpeechSynthesisUtterance(clean(text));
     u.lang = "ru-RU";
     if (voice) u.voice = voice;
-    u.rate = rate ?? RU.store.state.settings.rate;
+    u.rate = rate;
     u.onend = () => onend?.();
     u.onerror = () => onend?.();
     synth.speak(u);
@@ -91,5 +123,5 @@ RU.speech = (() => {
     return { stop: () => { clearTimeout(timer); if (rec.state !== "inactive") rec.stop(); }, done };
   }
 
-  return { say, ruVoices, voiceName, refreshVoice, canSpeak, hasVoice, onVoices, get checked() { return voicesChecked; }, canRecognize, recognize, canRecord, record };
+  return { say, stop, hasClips, ruVoices, voiceName, refreshVoice, canSpeak, hasVoice, onVoices, get checked() { return voicesChecked; }, canRecognize, recognize, canRecord, record };
 })();

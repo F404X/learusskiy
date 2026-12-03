@@ -45,7 +45,7 @@
   ];
   function route() {
     cleanup?.(); cleanup = null;
-    RU.speech.say && window.speechSynthesis?.cancel();
+    RU.speech.stop?.();
     const hash = decodeURIComponent(location.hash.replace(/^#/, "")) || "/";
     if (!S.state.onboarded && hash !== "/welcome" && hash !== "/placement") { location.hash = "#/welcome"; return; }
     for (const [re, view] of routes) {
@@ -1193,6 +1193,7 @@
   function voiceStatus() {
     if (!RU.speech.canSpeak()) return W.icon("soundoff") + " " + t("noTts");
     if (!RU.speech.hasVoice()) return W.icon("soundoff") + " " + t("noRuVoice");
+    if (RU.speech.hasClips()) return W.icon("sound") + " " + t("clipsOk") + (RU.speech.canRecognize() ? " · " + W.icon("mic") + " " + t("recOk") : " · " + t("noRecognitionShort"));
     return W.icon("sound") + " " + t("voiceOk") + (RU.speech.voiceName() ? ` (${U.esc(RU.speech.voiceName())})` : "") + (RU.speech.canRecognize() ? " · " + W.icon("mic") + " " + t("recOk") : " · " + t("noRecognitionShort"));
   }
 
