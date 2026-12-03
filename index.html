@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1018">
+  <meta name="description" content="Learn Russian from А to Я: the Cyrillic alphabet, pronunciation, grammar and writing, for English and Portuguese speakers. Adapts to how you learn.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="learusskiy · Learn Russian from А to Я">
+  <meta property="og:description" content="Adaptive Russian course for English and Portuguese speakers: alphabet, speaking, writing.">
+  <title>learusskiy · Russian from А to Я</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Marck+Script&display=swap" rel="stylesheet">
+  <script>
+    try { var th = localStorage.getItem("theme"); if (th === "light" || th === "dark") document.documentElement.dataset.theme = th; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#app"><span data-i18n="skip_link">Skip to content</span></a>
+  <header class="topbar">
+    <div class="shell topbar__inner">
+      <a class="brand" href="#/" aria-label="learusskiy home"><span aria-hidden="true">[</span>lea<b>ru</b>sskiy<span aria-hidden="true">]</span></a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#/" data-nav><i aria-hidden="true">⌂</i><span data-i18n="navHome">Home</span></a>
+        <a href="#/path" data-nav><i aria-hidden="true">◆</i><span data-i18n="navPath">Course</span></a>
+        <a href="#/alphabet" data-nav><i aria-hidden="true">Аа</i><span data-i18n="navAlphabet">Alphabet</span></a>
+        <a href="#/review" data-nav><i aria-hidden="true">↻</i><span data-i18n="navReview">Review</span></a>
+        <a href="#/speak" data-nav><i aria-hidden="true">◉</i><span data-i18n="navSpeak">Speak</span></a>
+        <a href="#/write" data-nav><i aria-hidden="true">✎</i><span data-i18n="navWrite">Write</span></a>
+        <a href="#/progress" data-nav><i aria-hidden="true">▲</i><span data-i18n="navProgress">Progress</span></a>
+      </nav>
+      <div class="topbar__controls">
+        <button class="theme-toggle" id="lang-toggle" type="button" aria-label="Language / Idioma">EN</button>
+        <button class="theme-toggle" id="theme-toggle" type="button"><span aria-hidden="true">◐</span> <span>Light</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <footer class="shell footer">
+    <span>© <span id="year"></span> learusskiy · <span data-i18n="footer">Learn Russian from А to Я.</span></span>
+    <span class="ru">Учи́ться никогда́ не по́здно.</span>
+  </footer>
+
+  <noscript><p class="shell">This course needs JavaScript. / Este curso precisa de JavaScript.</p></noscript>
+
+  <script src="js/util.js"></script>
+  <script src="js/alphabet.js"></script>
+  <script src="js/course.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/widgets.js"></script>
+  <script src="js/exercises.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
