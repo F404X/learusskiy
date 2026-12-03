@@ -702,3 +702,10 @@ main > section.shell > .back-link:first-child { margin-top: 0; }
 
 /* Cards inside grids never get the stacking margin. */
 .tiles > .card, .modes > .card, .home__grid > .card, .prog-grid > .card, .lessons .card, .letter-cards > .card, .phrases > .card, .vcards > .card, .notes > .card { margin-top: 0; }
+
+/* backdrop-filter would turn the header into the containing block of the fixed tab bar. */
+@media (max-width: 860px) { .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); } }
+@media (max-width: 760px) {
+  .kbd__space { min-width: 56px; font-size: .7rem; overflow: hidden; }
+  .kbd__toggle { flex: 1 1 100%; justify-content: center; margin: .2rem 0 0; }
+}
