@@ -12,7 +12,9 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Marck+Script&display=swap" rel="stylesheet">
+  <!-- Fonts load without blocking: if Google Fonts is slow or unreachable, the site still starts with system fonts. -->
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Marck+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Marck+Script&display=swap" rel="stylesheet"></noscript>
   <script>
     try { var th = localStorage.getItem("theme"); if (th === "light" || th === "dark") document.documentElement.dataset.theme = th; } catch (e) {}
   </script>
@@ -40,7 +42,7 @@
     </div>
   </header>
 
-  <main id="app" tabindex="-1"></main>
+  <main id="app" tabindex="-1"><noscript><p class="shell">This site needs JavaScript to run.</p></noscript></main>
 
   <footer class="shell footer">
     <span>© <span id="year"></span> learusskiy · <span data-i18n="footer">Learn Russian from А to Я.</span></span>
