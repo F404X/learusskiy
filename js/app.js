@@ -41,7 +41,7 @@
     [/^\/testout\/([\w-]+)$/, testOut], [/^\/placement$/, placement],
     [/^\/alphabet$/, alphabet], [/^\/alphabet\/flash$/, flashcards], [/^\/alphabet\/trace$/, tracePage],
     [/^\/alphabet\/keyboard$/, keyboardPage], [/^\/alphabet\/read$/, readWords], [/^\/letters\/(.+)$/, letterDrill],
-    [/^\/review$/, review], [/^\/speak$/, speak], [/^\/write$/, studio], [/^\/progress$/, progress]
+    [/^\/type(?:\/(\w+))?$/, typing], [/^\/review$/, review], [/^\/speak$/, speak], [/^\/write$/, studio], [/^\/progress$/, progress]
   ];
   function route() {
     cleanup?.(); cleanup = null;
@@ -65,6 +65,7 @@
     }
     location.hash = "#/";
   }
+  function typing(arg) { RU.typing.mount(app, fn => { cleanup = fn; }, arg); }
   function markNav(hash) {
     const sec = "/" + (hash.split("/")[1] || "");
     document.querySelectorAll("[data-nav]").forEach(a => {
@@ -219,6 +220,7 @@
         ${tile("#/review", due, t("navReview"), due ? t("tileReviewDue") : t("tileReview"))}
         ${tile("#/speak", W.icon("speak"), t("navSpeak"), t("tileSpeak"))}
         ${tile("#/write", W.icon("write"), t("navWrite"), t("tileWrite"))}
+        ${tile("#/type", W.icon("kbd"), t("tileTypeTitle"), S.typingReady() && !st.typing.runs.length ? t("tileTypeNew") : st.typing.runs.length ? t("tileTypeBest").replace("{n}", Math.max(...Object.values(st.typing.best).map(b => Math.round(b.wpm)))) : t("tileType"))}
       </div>
       <div class="stats">
         <div><b>${st.xp}</b><span>XP</span></div>
@@ -258,6 +260,8 @@
       letters: () => [`#/letters/${r.letters.join("")}`, "alphabet", t("recLetters").replace("{l}", r.letters.join(" ")), t("recLettersD")],
       weak: () => [`#/lesson/${r.lesson.id}/practice`, "trend", t("recWeak").replace("{l}", loc(r.lesson.title)), t("recWeakD")],
       modality: () => [r.mod === "speak" ? "#/speak" : r.mod === "hand" ? "#/alphabet/trace" : r.mod === "write" ? "#/write" : "#/review", "target", t("recModality").replace("{m}", t("mod_" + r.mod).toLowerCase()), t("recModalityD")],
+      typing: () => ["#/type", "kbd", t("recTyping"), t("recTypingD")],
+      typeFocus: () => ["#/type/focus", "kbd", t("recTypeFocus").replace("{l}", r.letters.join(" ")), t("recTypeFocusD")],
       notebook: () => ["#/write", "notebook", t("recNotebook"), t("recNotebookD")],
       speak: () => ["#/speak", "speak", t("recSpeak"), t("recSpeakD")],
       studio: () => ["#/write", "flag", t("recStudio"), t("recStudioD")],
@@ -505,6 +509,7 @@
         const a = m.full || m.reveal || m.answer;
         return `<li>${a ? `<span class="ru">${U.stressHtml(a)}</span>` : ""} ${m.meaning ? `<span class="muted">· ${U.esc(m.meaning)}</span>` : ""} ${a && X.audioOk() ? W.audioBtn(a) : ""}</li>`;
       }).join("")}</ul></div>` : ""}
+      ${passed && l.kind === "alphabet" && S.typingReady() && !S.state.typing.runs.length ? `<div class="card pad">${W.note("kbd", t("typeUnlocked"))}<a class="button button--small" href="#/type">${t("typeUnlockedGo")}</a></div>` : ""}
       <div class="row row--end">
         ${passed ? "" : `<a class="button" href="#/lesson/${l.id}">${t("reviewLesson")}</a>`}
         <a class="button" href="#/lesson/${l.id}/practice" data-again>${t("again")}</a>
@@ -602,6 +607,7 @@
         ${mode("#/alphabet/trace", W.icon("hand"), t("modeTrace"), t("modeTraceD"))}
         ${mode("#/alphabet/read", W.icon("book"), t("modeRead"), t("modeReadD"))}
         ${mode("#/alphabet/keyboard", W.icon("kbd"), t("modeKbd"), t("modeKbdD"))}
+        ${S.typingReady() ? mode("#/type", W.icon("trend"), t("modeType"), t("modeTypeD")) : ""}
       </div>
       <div class="section-head"><h2 class="h3">${t("allLetters")}</h2>
         <div class="seg" role="group"><button class="seg__btn is-on" data-view="print">${t("print")}</button><button class="seg__btn" data-view="cursive"><span class="cursive">${t("cursive")}</span></button></div></div>

@@ -30,6 +30,12 @@ RU.store = (() => {
     history: [],           // { t, id, score, ms, n }
     notebook: [],          // { id, text, t }
     studio: { text: "", best: 0, done: false },
+    typing: {
+      cfg: { mode: "time", amount: 30, src: "words", meaning: true, osk: null },
+      best: {},            // "time-30-words" -> { wpm, acc, t }
+      runs: [],            // { t, wpm, raw, acc, mode, amount, src }
+      keys: {}             // letter -> { n, e, ms } across all tests
+    },
     xp: 0,
     streak: { days: 0, last: "" },
     days: {},              // date -> xp earned that day
@@ -45,6 +51,8 @@ RU.store = (() => {
       state.mod = Object.assign(fresh().mod, saved.mod);
       state.settings = Object.assign(fresh().settings, saved.settings);
       state.studio = Object.assign(fresh().studio, saved.studio);
+      state.typing = Object.assign(fresh().typing, saved.typing);
+      state.typing.cfg = Object.assign(fresh().typing.cfg, saved.typing?.cfg);
     }
   } catch { /* Storage can be unavailable; the app still works for this visit. */ }
 
@@ -206,6 +214,52 @@ RU.store = (() => {
     return state.mod.read.n < 25 || state.mod.read.acc < 0.78;
   }
 
+  /* ---------------- typing ---------------- */
+
+  // The typing test opens up in the learning path once the alphabet is known.
+  function typingReady() {
+    if (!alphabetDone()) return false;
+    const ls = Object.values(state.letters);
+    const n = ls.reduce((a, v) => a + v.n, 0);
+    const c = ls.reduce((a, v) => a + v.c, 0);
+    return n < 20 || c / n >= 0.7;
+  }
+
+  // Letters that cause errors or take noticeably longer than the rest.
+  function typingWeak() {
+    const entries = Object.entries(state.typing.keys).filter(([, v]) => v.n >= 6);
+    if (entries.length < 5) return [];
+    const avg = entries.reduce((a, [, v]) => a + v.ms / v.n, 0) / entries.length || 1;
+    return entries
+      .map(([ch, v]) => ({ ch, n: v.n, err: v.e, score: (v.e / v.n) * 3 + Math.max(0, v.ms / v.n / avg - 1) * 0.6 }))
+      .filter(x => x.score > 0.35 && x.err >= 2)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 6);
+  }
+
+  // Store one finished test. Returns whether it is a new personal best.
+  function recordTyping(run, letters) {
+    const ty = state.typing;
+    const key = `${run.mode}-${run.amount}-${run.src}`;
+    const prev = ty.best[key];
+    const isBest = !prev || run.wpm > prev.wpm;
+    if (isBest) ty.best[key] = { wpm: run.wpm, acc: run.acc, t: Date.now() };
+    ty.runs.push({ t: Date.now(), wpm: run.wpm, raw: run.raw, acc: run.acc, mode: run.mode, amount: run.amount, src: run.src });
+    if (ty.runs.length > 40) ty.runs.shift();
+    for (const [ch, v] of Object.entries(letters)) {
+      const k = ty.keys[ch] || (ty.keys[ch] = { n: 0, e: 0, ms: 0 });
+      k.n += v.n; k.e += v.e; k.ms += v.ms;
+      if (k.n > 150) { k.n *= 0.5; k.e *= 0.5; k.ms *= 0.5; }   // keep it recent
+    }
+    // Typing feeds the "write" side of the learner model without touching response times.
+    const m = state.mod.write;
+    m.acc = m.acc * 0.88 + run.acc * 0.12;
+    m.n++;
+    addXp(Math.max(3, Math.min(25, Math.round(run.wpm / 3))));
+    save();
+    return { isBest, prev };
+  }
+
   const troubleLetters = () => Object.entries(state.letters)
     .filter(([, v]) => v.n >= 2 && v.c / v.n < 0.7)
     .sort((a, b) => a[1].c / a[1].n - b[1].c / b[1].n)
@@ -250,6 +304,12 @@ RU.store = (() => {
     const weak = weakLesson();
     if (weak) recs.push({ kind: "weak", lesson: weak, priority: 65 });
     if (p.weakest && state.mod[p.weakest].acc < 0.65) recs.push({ kind: "modality", mod: p.weakest, priority: 60 });
+    if (typingReady()) {
+      const ty = state.typing, weakT = typingWeak();
+      if (!ty.runs.length) recs.push({ kind: "typing", priority: 58 });
+      else if (weakT.length) recs.push({ kind: "typeFocus", letters: weakT.slice(0, 5).map(w => w.ch), priority: 57 });
+      else if (Date.now() - ty.runs.at(-1).t > 3 * DAY) recs.push({ kind: "typing", priority: 44 });
+    }
     if (due > 0 && due < 8) recs.push({ kind: "review", count: due, priority: 55 });
 
     const doneCount = RU.lessons.filter(l => state.lessons[l.id]?.done && l.kind !== "alphabet").length;
@@ -279,6 +339,6 @@ RU.store = (() => {
     get state() { return state; },
     MODS, save, reset, recordAnswer, strength, dueKeys, addXp,
     lessonStatus, finishLesson, unlockThrough, lessonMastery, lessonIndex, itemKeys,
-    profile, showTranslit, troubleLetters, recommendations, sessionPlan, nextLesson, alphabetDone
+    profile, showTranslit, typingReady, typingWeak, recordTyping, troubleLetters, recommendations, sessionPlan, nextLesson, alphabetDone
   };
 })();
