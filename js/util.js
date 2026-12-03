@@ -9,6 +9,19 @@ RU.util = (() => {
   // Show the stress mark in a visible, styled way.
   const stressHtml = s => esc(s).replace(/([аеёиоуыэюяАЕЁИОУЫЭЮЯ])́/g, '<span class="stress">$1́</span>');
 
+  // Like stressHtml, but underlines the first occurrence of `letter` (the one being taught).
+  const letterInWordHtml = (word, letter) => {
+    const target = String(letter).toLowerCase();
+    let done = false;
+    return String(word ?? "").normalize("NFC").replace(/([А-Яа-яЁё])(\u0301?)/g, (m, c, acc) => {
+      const isTarget = !done && c.toLowerCase() === target;
+      if (isTarget) done = true;
+      let h = esc(c);
+      if (acc) h = `<span class="stress">${h}${acc}</span>`;
+      return isTarget ? `<span class="target">${h}</span>` : h;
+    });
+  };
+
   const plain = s => String(s ?? "").replace(STRESS, "");
 
   // Normalise an answer for comparison: no stress marks, ё = е, no punctuation.
@@ -95,5 +108,5 @@ RU.util = (() => {
     return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
   };
 
-  return { esc, stressHtml, plain, norm, shuffle, pick, sample, clamp, lev, similarity, translit, isCyr, hasLatinInside, fmtDate, today, VOWELS };
+  return { esc, stressHtml, letterInWordHtml, plain, norm, shuffle, pick, sample, clamp, lev, similarity, translit, isCyr, hasLatinInside, fmtDate, today, VOWELS };
 })();

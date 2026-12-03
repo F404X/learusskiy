@@ -50,7 +50,7 @@ RU.i18n = {
 
     howItWorks: "How it works", words: "Words", phrases: "Phrases", playAll: "Play all",
     readyToPractice: "Ready to practise?", practiceHint: "The exercise mix adapts to how you learn.", practice: "Practise",
-    alphabetGroup: "Letter group", alphaPracticeHint: "Recognise, hear, type and draw each letter.",
+    alphabetGroup: "Letter group", exLegend: "Underlined: the letter you are learning. Gold: the stressed vowel.", alphaPracticeHint: "Recognise, hear, type and draw each letter.",
     readingTime: "Reading time", readingTimeD: "You now know all 33 letters! In this practice you'll read real Russian words. Many are borrowed and easy to guess, like такси́ or компью́тер.",
     name: "Letter name", example: "Example", trace: "Trace",
     tipListen: "You learn best by listening: phrases come first, and every card can be played aloud.",
@@ -188,7 +188,7 @@ RU.i18n = {
 
     howItWorks: "Como funciona", words: "Palavras", phrases: "Frases", playAll: "Ouvir todas",
     readyToPractice: "Hora de praticar?", practiceHint: "Os exercícios se ajustam ao seu jeito de aprender.", practice: "Praticar",
-    alphabetGroup: "Grupo de letras", alphaPracticeHint: "Reconheça, ouça, digite e desenhe cada letra.",
+    alphabetGroup: "Grupo de letras", exLegend: "Sublinhada: a letra que você está aprendendo. Dourada: a vogal tônica.", alphaPracticeHint: "Reconheça, ouça, digite e desenhe cada letra.",
     readingTime: "Hora de ler", readingTimeD: "Você já conhece as 33 letras! Agora vai ler palavras russas de verdade. Muitas vêm de outras línguas e são fáceis de adivinhar, como такси́ ou компью́тер.",
     name: "Nome da letra", example: "Exemplo", trace: "Traçar",
     tipListen: "Você aprende melhor ouvindo: as frases vêm primeiro e todo cartão pode ser ouvido.",

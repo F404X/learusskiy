@@ -383,7 +383,8 @@
         <p><b class="accent">“${U.esc(x.tr[L()])}”</b> <span class="muted">[${U.esc(x.ipa)}]</span></p>
         <p>${U.esc(x.sound[L()])}</p>
         ${tip ? `<p class="lcard__tip">${W.icon("bulb")}<span>${U.esc(tip[L()])}</span></p>` : ""}
-        <p class="lcard__ex"><span class="ru">${U.stressHtml(x.ex[0])}</span> · ${U.esc(mean(x.ex))}</p>
+        <p class="lcard__ex"><span class="ru">${U.letterInWordHtml(x.ex[0], x.low)}</span> · ${U.esc(mean(x.ex))}</p>
+        <p class="lcard__legend">${t("exLegend")}</p>
         <div class="row">${W.audioBtn(x.name, t("name"))} ${W.audioBtn(x.ex[0], t("example"))} ${W.slowBtn(x.ex[0])}
           <button class="button button--small" data-trace="${x.up}">${W.icon("pen")} ${t("trace")}</button></div>
       </div>

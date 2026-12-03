@@ -313,6 +313,8 @@ select { padding: .45rem .6rem; border: 1px solid var(--line); border-radius: .3
 .lcard__body { display: flex; flex-direction: column; gap: .35rem; padding: .9rem 1rem; font-size: .95rem; }
 .lcard__tip { padding: .45rem .6rem; border-radius: .3rem; background: var(--art); font-size: .88rem; }
 .lcard__ex .ru { font-weight: 600; }
+.target { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.lcard__legend { margin: -.2rem 0 .2rem; font-size: .78rem; color: var(--muted, inherit); opacity: .8; }
 .lcard .row { margin-top: .3rem; }
 
 /* dialog */
