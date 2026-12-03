@@ -73,8 +73,8 @@ RU.widgets = (() => {
   }
 
   /* ---------------- audio buttons ---------------- */
-  const audioBtn = (text, label = "", cls = "", long = false) =>
-    `<button type="button" class="audio-btn ${cls}" data-say="${esc(text)}"${long ? ' data-long="1"' : ""} aria-label="${esc(t("listen"))}">${icon("sound")}${label ? `<span>${label}</span>` : ""}</button>`;
+  const audioBtn = (text, label = "", cls = "") =>
+    `<button type="button" class="audio-btn ${cls}" data-say="${esc(text)}" aria-label="${esc(t("listen"))}">${icon("sound")}${label ? `<span>${label}</span>` : ""}</button>`;
   const slowBtn = text =>
     `<button type="button" class="audio-btn audio-btn--slow" data-say="${esc(text)}" data-rate="0.55" aria-label="${esc(t("slow"))}" title="${esc(t("slow"))}">0.5×</button>`;
 
@@ -82,7 +82,7 @@ RU.widgets = (() => {
     const b = e.target.closest("[data-say]");
     if (!b) return;
     b.classList.add("is-playing");
-    RU.speech.say(b.dataset.say, { rate: b.dataset.rate ? +b.dataset.rate : undefined, long: !!b.dataset.long, onend: () => b.classList.remove("is-playing") });
+    RU.speech.say(b.dataset.say, { rate: b.dataset.rate ? +b.dataset.rate : undefined, onend: () => b.classList.remove("is-playing") });
   });
 
   /* ---------------- icons ---------------- */

@@ -45,10 +45,6 @@ RU.speech = (() => {
     if (clipCount) { voicesChecked = true; listeners.forEach(fn => fn()); }
   }).catch(() => { /* no clips: the browser voice is used */ });
 
-  /* Sustained vowels for the alphabet screens (audio/long-vowels.json, see tools/make-long-vowels.py). */
-  let longClips = {};
-  fetch("audio/long-vowels.json", { cache: "no-cache" }).then(r => (r.ok ? r.json() : {})).then(m => { longClips = m || {}; }).catch(() => {});
-
   const clean = text => RU.util.plain(text).replace(/[—–]/g, ",").trim();
   const hasClips = () => clipCount > 0;
   function stop() {
@@ -60,13 +56,13 @@ RU.speech = (() => {
   const hasVoice = () => !!voice || clipCount > 0;
   const onVoices = fn => listeners.push(fn);
 
-  function say(text, { rate, onend, long } = {}) {
+  function say(text, { rate, onend } = {}) {
     stop();
-    const file = (long && longClips[clean(text)]) || clips[clean(text)];
+    const file = clips[clean(text)];
     const wanted = rate ?? RU.store.state.settings.rate;
     if (file) {
       const a = player = new Audio("audio/" + file);
-      a.playbackRate = long && longClips[clean(text)] ? 1 : RU.util.clamp(wanted / 0.92, 0.5, 1.5);   // clips are recorded at about 0.92x
+      a.playbackRate = RU.util.clamp(wanted / 0.92, 0.5, 1.5);   // clips are recorded at about 0.92x
       a.onended = () => { player = null; onend?.(); };
       a.onerror = () => { player = null; speak(text, wanted, onend); };   // clip missing: use the device voice
       a.play().catch(() => { player = null; speak(text, wanted, onend); });
