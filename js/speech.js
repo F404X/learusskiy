@@ -39,7 +39,7 @@ RU.speech = (() => {
   let clips = {};
   let clipCount = 0;
   let player = null;
-  fetch("audio/manifest.json").then(r => (r.ok ? r.json() : {})).then(m => {
+  fetch("audio/manifest.json", { cache: "no-cache" }).then(r => (r.ok ? r.json() : {})).then(m => {
     clips = m || {};
     clipCount = Object.keys(clips).length;
     if (clipCount) { voicesChecked = true; listeners.forEach(fn => fn()); }

@@ -21,7 +21,9 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "audio"
 
 def clip_name(text: str) -> str:
-    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12] + ".mp3"
+    # Vowel letters were regenerated: a new file name (v2) beats browsers' cached old clip.
+    salt = "|v2" if text.lower() in VOWELS else ""
+    return hashlib.sha1((text + salt).encode("utf-8")).hexdigest()[:12] + ".mp3"
 
 # A bare vowel letter is read too short (and "о" like "а"): stress it explicitly and slow it down.
 VOWELS = set("аеёиоуыэюя")
