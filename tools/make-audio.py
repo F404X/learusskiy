@@ -22,14 +22,14 @@ OUT = ROOT / "audio"
 
 def clip_name(text: str) -> str:
     # Vowel letters were regenerated: a new file name (v2) beats browsers' cached old clip.
-    salt = "|v3" if text.lower() in VOWELS else ""
+    salt = "|v4" if text.lower() in VOWELS else ""
     return hashlib.sha1((text + salt).encode("utf-8")).hexdigest()[:12] + ".mp3"
 
 # A bare vowel letter is read too short (and "о" like "а"): stress it explicitly and slow it down.
 VOWELS = set("аеёиоуыэюя")
 def spoken(text: str) -> str:
-    if text.lower() == "у":
-        return "ууу"  # a single stressed у comes out clipped ("ú-"); three give a soft, long "uuu"
+    if text.lower() in ("у", "и"):
+        return text * 3  # a single stressed у/и comes out clipped; three give a soft, long "uuu"/"iii"
     return text + "́" if text.lower() in VOWELS else text
 def rate_for(text: str, rate: str) -> str:
     return "-20%" if text.lower() in VOWELS else rate
