@@ -97,6 +97,7 @@ img { display: block; max-width: 100%; }
 .brand { font: 700 1.2rem var(--display); white-space: nowrap; letter-spacing: -.02em; }
 .brand > span { color: var(--accent); margin-inline: .12em; }
 .brand b { color: var(--accent); }
+.brand .beta { display: inline-block; margin-left: .45rem; padding: .08rem .4rem; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font: 600 .62rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; vertical-align: .35em; }
 .nav { display: flex; flex-wrap: wrap; gap: .15rem 1.2rem; }
 .nav a { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; color: var(--muted); font-size: .93rem; position: relative; }
 .nav a:hover { color: var(--accent); }
