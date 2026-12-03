@@ -536,7 +536,8 @@ RU.ex = (() => {
   function renderTrace(box, ex, answer) {
     const letter = RU.letters.find(l => l.up === ex.letter);
     box.insertAdjacentHTML("beforeend", `<p class="ex__q">${ex.style === "cursive" ? t("traceCursive") : t("tracePrint")}</p>
-      <p class="ex__meaning"><span class="ru ru--big">${ex.text}</span> · “${U.esc(letter.tr[L()])}” ${audioOk() ? W.audioBtn(letter.ex[0]) : ""}</p>`);
+      <p class="ex__meaning"><span class="ru ru--big">${ex.text}</span>${ex.style === "cursive" ? ` <span class="muted">=</span> <span class="cursive ru--big">${ex.text}</span>` : ""} · “${U.esc(letter.tr[L()])}” ${audioOk() ? W.audioBtn(letter.ex[0]) : ""}</p>`);
+    if (ex.style === "cursive") box.insertAdjacentHTML("beforeend", `<p class="adapt-note">✍️ ${t("cursiveNote")}</p>`);
     let tries = 0;
     const board = W.traceBoard({ text: ex.text, style: ex.style, onScore: (s, ok) => {
       tries++;
