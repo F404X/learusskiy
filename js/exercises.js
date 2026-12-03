@@ -99,6 +99,11 @@ RU.ex = (() => {
   }
 
   /* Letters */
+  // The sound note may say "looks like C, but it is S!", which gives the answer away in a quiz.
+  function soundHint(letter, lang) {
+    const parts = letter.sound[lang].split(/(?<=[.!])\s+/).filter(p => !/\b(looks? like|parece)\b/i.test(p));
+    return parts.join(" ") || letter.sound[lang];
+  }
   function knownLetters(uptoGroup) { return RU.letters.filter(l => l.group <= uptoGroup); }
   function genLetter(letter, mod, prod, group) {
     const key = "l:" + letter.up;
@@ -110,13 +115,13 @@ RU.ex = (() => {
       const opts = U.shuffle([letter, ...U.sample(peers, 3)]);
       return { type: "mc", mod, key, letter: letter.up, say: letter.ex[0], prompt: `<p class="ex__q">${t("whichLetterStarts")}</p>`, options: opts.map(o => ({ html: `<span class="ru ru--big">${o.up}${o.low}</span>`, v: o.up })), answer: letter.up, reveal: letter.ex[0], meaning: mean(letter.ex), revealHtml: `<b>${letter.up}</b> · ${U.stressHtml(letter.ex[0])}` };
     }
-    if (prod || mod === "write") return { type: "type", mod: "write", key, letter: letter.up, prompt: `<p class="ex__q">${t("typeTheLetter")}</p><p class="ex__meaning">“${U.esc(letter.tr[lang])}” · <small>${U.esc(letter.sound[lang])}</small></p>`, answer: letter.low, single: true, sayAfter: letter.ex[0] };
+    if (prod || mod === "write") return { type: "type", mod: "write", key, letter: letter.up, prompt: `<p class="ex__q">${t("typeTheLetter")}</p><p class="ex__meaning">“${U.esc(letter.tr[lang])}” · <small>${U.esc(soundHint(letter, lang))}</small></p>`, answer: letter.low, single: true, sayAfter: letter.ex[0] };
     if (Math.random() < 0.5) {
       const opts = U.shuffle([letter, ...U.sample(peers.filter(p => p.tr[lang] !== letter.tr[lang]), 3)]);
       return { type: "mc", mod: "read", key, letter: letter.up, prompt: `<p class="ex__q">${t("whatSound")}</p><div class="ex__ru"><span class="ru ru--huge">${letter.up} ${letter.low}</span></div>`, options: opts.map(o => ({ html: `<b>${U.esc(o.tr[lang])}</b> <small class="muted">[${U.esc(o.ipa)}]</small>`, v: o.up })), answer: letter.up, reveal: letter.ex[0], meaning: mean(letter.ex), revealHtml: `${letter.up} = “${U.esc(letter.tr[lang])}” · ${U.stressHtml(letter.ex[0])}` };
     }
     const opts = U.shuffle([letter, ...U.sample(peers, 3)]);
-    return { type: "mc", mod: "read", key, letter: letter.up, prompt: `<p class="ex__q">${t("whichLetterIs")}</p><p class="ex__meaning">“${U.esc(letter.tr[lang])}” · <small>${U.esc(letter.sound[lang])}</small></p>`, options: opts.map(o => ({ html: `<span class="ru ru--big">${o.up} ${o.low}</span>`, v: o.up })), answer: letter.up, reveal: letter.ex[0], meaning: mean(letter.ex), revealHtml: `${letter.up} · ${U.stressHtml(letter.ex[0])}` };
+    return { type: "mc", mod: "read", key, letter: letter.up, prompt: `<p class="ex__q">${t("whichLetterIs")}</p><p class="ex__meaning">“${U.esc(letter.tr[lang])}” · <small>${U.esc(soundHint(letter, lang))}</small></p>`, options: opts.map(o => ({ html: `<span class="ru ru--big">${o.up} ${o.low}</span>`, v: o.up })), answer: letter.up, reveal: letter.ex[0], meaning: mean(letter.ex), revealHtml: `${letter.up} · ${U.stressHtml(letter.ex[0])}` };
   }
   function readableWords(group) {
     const letters = new Set(knownLetters(group).flatMap(l => [l.low]));
