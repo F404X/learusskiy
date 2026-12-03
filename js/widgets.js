@@ -38,9 +38,9 @@ RU.widgets = (() => {
       wrap.innerHTML = RU.keyboardRows.map(row =>
         `<div class="kbd__row">${row.map(k => `<button type="button" class="kbd__key" data-k="${k}">${shift ? k.toUpperCase() : k}</button>`).join("")}</div>`
       ).join("") + `<div class="kbd__row">
-        <button type="button" class="kbd__key kbd__wide ${shift ? "is-on" : ""}" data-act="shift">⇧</button>
+        <button type="button" class="kbd__key kbd__wide ${shift ? "is-on" : ""}" data-act="shift" aria-label="Shift">${icon("shift")}</button>
         <button type="button" class="kbd__key kbd__space" data-act="space">${t("space")}</button>
-        <button type="button" class="kbd__key kbd__wide" data-act="back">⌫</button>
+        <button type="button" class="kbd__key kbd__wide" data-act="back" aria-label="Backspace">${icon("back")}</button>
         <label class="kbd__toggle" title="${esc(t("phoneticHelp"))}"><input type="checkbox" ${RU.store.state.settings.phonetic ? "checked" : ""} data-act="phon"> ${t("phonetic")}</label>
       </div>`;
     };
@@ -76,7 +76,7 @@ RU.widgets = (() => {
   const audioBtn = (text, label = "", cls = "") =>
     `<button type="button" class="audio-btn ${cls}" data-say="${esc(text)}" aria-label="${esc(t("listen"))}">${icon("sound")}${label ? `<span>${label}</span>` : ""}</button>`;
   const slowBtn = text =>
-    `<button type="button" class="audio-btn audio-btn--slow" data-say="${esc(text)}" data-rate="0.55" aria-label="${esc(t("slow"))}" title="${esc(t("slow"))}">🐢</button>`;
+    `<button type="button" class="audio-btn audio-btn--slow" data-say="${esc(text)}" data-rate="0.55" aria-label="${esc(t("slow"))}" title="${esc(t("slow"))}">0.5×</button>`;
 
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-say]");
@@ -86,20 +86,54 @@ RU.widgets = (() => {
   });
 
   /* ---------------- icons ---------------- */
+  /* One consistent line-icon set (24px grid, 2px round strokes). Everything
+     inherits `currentColor`, so icons follow the surrounding text colour. */
   const ICONS = {
-    sound: '<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-    mic: '<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-    arrow: '<path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
-    check: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
-    x: '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-    lock: '<rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/>',
+    home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+    course: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    alphabet: '<path d="M4 20L12 4l8 16"/><path d="M7.5 14h9"/>',
+    review: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>',
+    retry: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+    speak: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    micoff: '<path d="M9 9v2a3 3 0 0 0 5 2.2M15 9.3V6a3 3 0 0 0-5.7-1.3"/><path d="M5 11a7 7 0 0 0 11.5 5.3M19 11a7 7 0 0 1-.5 2.6M12 18v3M3 3l18 18"/>',
+    write: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    hand: '<path d="M3 17c2.5 0 3.5-9 6.5-9S12 16 15 16s3-5 6-5"/>',
+    progress: '<path d="M5 20V12M12 20V4M19 20v-9"/>',
+    theme: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    sound: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+    soundoff: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    ear: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 15h3v5H5a1 1 0 0 1-1-1zM20 15h-3v5h2a1 1 0 0 0 1-1z"/>',
+    kbd: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+    sprout: '<path d="M12 21v-9"/><path d="M12 13c0-4-3-6-8-6 0 4 3 6 8 6zM12 15c0-3 2-5 7-5 0 3-2 5-7 5z"/>',
+    skip: '<path d="M5 5l7 7-7 7M12 5l7 7-7 7"/>',
+    spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+    trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    notebook: '<path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18M10 8h5M10 12h5"/>',
+    flag: '<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
+    bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+    cards: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    book: '<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>',
+    shift: '<path d="M12 4l8 9h-5v7H9v-7H4z"/>',
+    back: '<path d="M21 5H9l-6 7 6 7h12z"/><path d="M13 9l4 6M17 9l-4 6"/>',
+    left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     fire: '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" fill="currentColor"/>',
     play: '<path d="M7 5l12 7-12 7z" fill="currentColor"/>',
     stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',
-    pen: '<path d="M4 20l4-1 11-11-3-3L5 16l-1 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
-    kbd: '<rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h1M7 14h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+    pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor"/>'
   };
-  const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+  const icon = (name, cls = "") =>
+    `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name] || ""}</svg>`;
+  // A highlighted note with a leading icon (used for tips and adaptation messages).
+  const note = (name, text, cls = "") => `<p class="adapt-note ${cls}">${icon(name)}<span>${text}</span></p>`;
 
   /* ---------------- handwriting board ---------------- */
   function traceBoard({ text, style = "print", guide = true, onScore }) {
@@ -225,7 +259,7 @@ RU.widgets = (() => {
     document.body.appendChild(c);
     const ctx = c.getContext("2d");
     const W = c.width = innerWidth, H = c.height = innerHeight;
-    const glyphs = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ★";
+    const glyphs = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ";
     const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
     const text = getComputedStyle(document.documentElement).getPropertyValue("--text").trim();
     const parts = Array.from({ length: 70 }, () => ({
@@ -295,5 +329,5 @@ RU.widgets = (() => {
     return () => { cancelAnimationFrame(frame); removeEventListener("resize", resize); };
   }
 
-  return { keyboard, insertAt, audioBtn, slowBtn, icon, traceBoard, confetti, floatingLetters };
+  return { keyboard, insertAt, audioBtn, slowBtn, icon, note, traceBoard, confetti, floatingLetters };
 })();

@@ -27,7 +27,7 @@ RU.i18n = {
 
     homeTitle: "ready for today's Russian?", dailyGoal: "Daily goal", days: "days",
     continueEyebrow: "Up next", continueHint: "Learn the words and grammar, then practise them your way.",
-    start: "Start", courseDone: "You finished the course! 🎉", courseDoneHint: "Keep your memory fresh with Review and keep writing in the Studio.",
+    start: "Start", courseDone: "You finished the course!", courseDoneHint: "Keep your memory fresh with Review and keep writing in the Studio.",
     forYou: "Picked for you", recsTitle: "Recommendations", recsEmpty: "Finish a lesson and I'll start making suggestions.",
     wordOfDay: "Word of the day",
     tileAlphabet: "33 letters, 5 ways", tileReview: "Spaced repetition", tileReviewDue: "items are due", tileSpeak: "Pronunciation lab", tileWrite: "Writing studio",
@@ -74,7 +74,7 @@ RU.i18n = {
     listenFirst: "Listen", tapAndSpeak: "Tap and speak", recordYourself: "Record yourself",
     noRecognition: "Your browser can't check speech. Say it aloud, compare, and rate yourself honestly.",
     iSaidIt: "I said it well", notYet: "Not yet", listening: "Listening…", heard: "I heard", tryAgain: "try again",
-    speakTip: "Tip: listen with the turtle 🐢 and copy the rhythm and the stressed syllable.",
+    speakTip: "Tip: listen with the turtle  and copy the rhythm and the stressed syllable.",
     micBlocked: "Microphone blocked. Allow it in the browser, or rate yourself.", didntHear: "I didn't hear anything. Try again or rate yourself.",
     recording: "Recording… speak now", compare: "Compare with the original",
     listen: "Listen", slow: "Slowly", space: "space", phonetic: "Phonetic typing", phoneticHelp: "Type Latin letters to get Cyrillic: a→а, b→б, v→в, w→ш, q→я, y→ы, c→ц, h→х, ;→ж, [→ю, '→ь, \\→э, =→ч, x→щ, `→ё.",
@@ -91,7 +91,7 @@ RU.i18n = {
     sumRetry: "Re-read the explanation, then try again: missed items come back.",
 
     testOutEyebrow: "Test out", testOutIntro: "Score 80% or more to unlock this lesson and everything before it. Expect mostly typing: you have to produce the Russian.",
-    startTest: "Start the test", testOutPass: "Unlocked! 🚀", testOutPassD: "Nice. These lessons are now marked as done.", testOutFail: "Not yet", testOutFailD: "No problem: the regular path will get you there.",
+    startTest: "Start the test", testOutPass: "Unlocked!", testOutPassD: "Nice. These lessons are now marked as done.", testOutFail: "Not yet", testOutFailD: "No problem: the regular path will get you there.",
     placementEyebrow: "Placement test", placementTitle: "Let's find your level", placementIntro: "18 quick questions, from reading Cyrillic to advanced grammar. Guessing is fine. Wrong answers just tell me where to start.",
     placedAt: "Your level: {l}", placedZero: "Let's start from the very beginning", placedD: "Earlier lessons are marked as done, and you can revisit any of them.",
 
@@ -165,7 +165,7 @@ RU.i18n = {
 
     homeTitle: "pronto para o russo de hoje?", dailyGoal: "Meta diária", days: "dias",
     continueEyebrow: "A seguir", continueHint: "Aprenda as palavras e a gramática, depois pratique do seu jeito.",
-    start: "Começar", courseDone: "Você terminou o curso! 🎉", courseDoneHint: "Mantenha a memória fresca com a Revisão e continue escrevendo no Estúdio.",
+    start: "Começar", courseDone: "Você terminou o curso!", courseDoneHint: "Mantenha a memória fresca com a Revisão e continue escrevendo no Estúdio.",
     forYou: "Escolhido para você", recsTitle: "Recomendações", recsEmpty: "Termine uma lição e eu começo a sugerir.",
     wordOfDay: "Palavra do dia",
     tileAlphabet: "33 letras, 5 jeitos", tileReview: "Repetição espaçada", tileReviewDue: "itens para revisar", tileSpeak: "Laboratório de pronúncia", tileWrite: "Estúdio de escrita",
@@ -212,7 +212,7 @@ RU.i18n = {
     listenFirst: "Ouvir", tapAndSpeak: "Toque e fale", recordYourself: "Grave-se",
     noRecognition: "Seu navegador não consegue avaliar a fala. Diga em voz alta, compare e se avalie com sinceridade.",
     iSaidIt: "Falei bem", notYet: "Ainda não", listening: "Ouvindo…", heard: "Ouvi", tryAgain: "tente de novo",
-    speakTip: "Dica: ouça com a tartaruga 🐢 e imite o ritmo e a sílaba tônica.",
+    speakTip: "Dica: ouça com a tartaruga  e imite o ritmo e a sílaba tônica.",
     micBlocked: "Microfone bloqueado. Libere no navegador ou se autoavalie.", didntHear: "Não ouvi nada. Tente de novo ou se autoavalie.",
     recording: "Gravando… fale agora", compare: "Compare com o original",
     listen: "Ouvir", slow: "Devagar", space: "espaço", phonetic: "Digitação fonética", phoneticHelp: "Digite letras latinas para obter cirílicas: a→а, b→б, v→в, w→ш, q→я, y→ы, c→ц, h→х, ;→ж, [→ю, '→ь, \\→э, =→ч, x→щ, `→ё.",
@@ -229,7 +229,7 @@ RU.i18n = {
     sumRetry: "Releia a explicação e tente de novo: os itens errados voltam.",
 
     testOutEyebrow: "Teste de avanço", testOutIntro: "Faça 80% ou mais para liberar esta lição e todas as anteriores. Espere muita digitação: você precisa produzir o russo.",
-    startTest: "Começar o teste", testOutPass: "Liberado! 🚀", testOutPassD: "Boa. Essas lições agora estão marcadas como feitas.", testOutFail: "Ainda não", testOutFailD: "Sem problema: o caminho normal vai te levar lá.",
+    startTest: "Começar o teste", testOutPass: "Liberado!", testOutPassD: "Boa. Essas lições agora estão marcadas como feitas.", testOutFail: "Ainda não", testOutFailD: "Sem problema: o caminho normal vai te levar lá.",
     placementEyebrow: "Teste de nivelamento", placementTitle: "Vamos descobrir seu nível", placementIntro: "18 perguntas rápidas, da leitura do cirílico à gramática avançada. Pode chutar. Respostas erradas só me dizem por onde começar.",
     placedAt: "Seu nível: {l}", placedZero: "Vamos começar do comecinho", placedD: "As lições anteriores foram marcadas como feitas, e você pode revisitar qualquer uma.",
 

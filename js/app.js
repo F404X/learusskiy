@@ -14,7 +14,7 @@
     root.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "dark" ? "#0b1018" : "#f3f6fb");
     const b = document.getElementById("theme-toggle");
-    b.querySelector("span:last-child").textContent = theme === "dark" ? t("light") : t("dark");
+    b.querySelector("span").textContent = theme === "dark" ? t("light") : t("dark");
   }
   function readTheme() { try { return localStorage.getItem("theme"); } catch { return null; } }
   document.getElementById("theme-toggle").onclick = () => {
@@ -30,7 +30,7 @@
   function paintChrome() {
     root.lang = L() === "pt" ? "pt-BR" : "en";
     document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
-    document.getElementById("lang-toggle").innerHTML = `<span>${L() === "en" ? "EN" : "PT"}</span><span class="muted">/${L() === "en" ? "PT" : "EN"}</span>`;
+    document.getElementById("lang-label").innerHTML = `<span>${L() === "en" ? "EN" : "PT"}</span><span class="muted">/${L() === "en" ? "PT" : "EN"}</span>`;
     applyTheme(root.dataset.theme);
   }
 
@@ -95,7 +95,7 @@
         <p class="eyebrow"><span class="marker"></span>${t("heroEyebrow")}</p>
         <h1>${t("heroTitleA")} <span>А</span> ${t("heroTitleB")} <span>Я</span></h1>
         <p class="hero__summary">${t("heroSummary")}</p>
-        <div class="hero__chips"><span>🔤 ${t("chipAlphabet")}</span><span>🗣️ ${t("chipSpeak")}</span><span>✍️ ${t("chipWrite")}</span><span>🧠 ${t("chipAdaptive")}</span></div>
+        <div class="hero__chips"><span>${W.icon("alphabet")} ${t("chipAlphabet")}</span><span>${W.icon("speak")} ${t("chipSpeak")}</span><span>${W.icon("write")} ${t("chipWrite")}</span><span>${W.icon("spark")} ${t("chipAdaptive")}</span></div>
       </div>
       <div class="wizard card" aria-live="polite"></div>
     </section>`);
@@ -112,14 +112,14 @@
         <p class="muted small">${t("wizNameHint")}</p>`,
       () => `<p class="eyebrow">03 · ${t("wizLevelEyebrow")}</p><h2>${t("wizLevel")}</h2>
         <div class="choice-list">
-          ${[["zero", "🌱", "lvlZero", "lvlZeroD"], ["abc", "🔤", "lvlAbc", "lvlAbcD"], ["test", "🎯", "lvlTest", "lvlTestD"]].map(([v, e, a, d]) =>
-            `<button class="choice choice--row ${level === v ? "is-on" : ""}" data-level="${v}"><span class="choice__emoji">${e}</span><span><b>${t(a)}</b><small>${t(d)}</small></span></button>`).join("")}
+          ${[["zero", "sprout", "lvlZero", "lvlZeroD"], ["abc", "alphabet", "lvlAbc", "lvlAbcD"], ["test", "target", "lvlTest", "lvlTestD"]].map(([v, e, a, d]) =>
+            `<button class="choice choice--row ${level === v ? "is-on" : ""}" data-level="${v}"><span class="choice__icon">${W.icon(e)}</span><span><b>${t(a)}</b><small>${t(d)}</small></span></button>`).join("")}
         </div>`,
       () => `<p class="eyebrow">04 · ${t("wizStyleEyebrow")}</p><h2>${t("wizStyle")}</h2>
         <p class="muted small">${t("wizStyleHint")}</p>
         <div class="choice-grid choice-grid--3">
-          ${[["read", "👀"], ["listen", "👂"], ["write", "⌨️"], ["speak", "🗣️"], ["hand", "✍️"]].map(([m, e]) =>
-            `<button class="choice ${picks.has(m) ? "is-on" : ""}" data-mod="${m}" aria-pressed="${picks.has(m)}"><span class="choice__emoji">${e}</span><b>${t("mod_" + m)}</b></button>`).join("")}
+          ${[["read", "eye"], ["listen", "ear"], ["write", "kbd"], ["speak", "speak"], ["hand", "hand"]].map(([m, e]) =>
+            `<button class="choice ${picks.has(m) ? "is-on" : ""}" data-mod="${m}" aria-pressed="${picks.has(m)}"><span class="choice__icon">${W.icon(e)}</span><b>${t("mod_" + m)}</b></button>`).join("")}
         </div>`,
       () => `<p class="eyebrow">05 · ${t("wizGoalEyebrow")}</p><h2>${t("wizGoal")}</h2>
         <div class="choice-grid choice-grid--3">
@@ -184,7 +184,7 @@
       <div class="home__head">
         <div>
           <p class="eyebrow"><span class="marker"></span>${greetingWord()}</p>
-          <h1 class="page-title">${st.name ? `${U.esc(st.name)}, ` : ""}${t("homeTitle")}</h1>
+          <h1 class="page-title">${st.name ? `${U.esc(st.name)}, ${t("homeTitle")}` : t("homeTitle").replace(/^./, c => c.toUpperCase())}</h1>
           <p class="muted">${paceLine()}</p>
         </div>
         <div class="goal">
@@ -217,8 +217,8 @@
       <div class="tiles">
         ${tile("#/alphabet", "Аа", t("navAlphabet"), t("tileAlphabet"))}
         ${tile("#/review", due, t("navReview"), due ? t("tileReviewDue") : t("tileReview"))}
-        ${tile("#/speak", "🗣️", t("navSpeak"), t("tileSpeak"))}
-        ${tile("#/write", "✍️", t("navWrite"), t("tileWrite"))}
+        ${tile("#/speak", W.icon("speak"), t("navSpeak"), t("tileSpeak"))}
+        ${tile("#/write", W.icon("write"), t("navWrite"), t("tileWrite"))}
       </div>
       <div class="stats">
         <div><b>${st.xp}</b><span>XP</span></div>
@@ -228,7 +228,7 @@
       </div>
     </section>`);
   }
-  const tile = (href, big, title, sub) => `<a class="tile-link card" href="${href}"><span class="tile-link__big ru">${big}</span><b>${title}</b><small>${sub}</small></a>`;
+  const tile = (href, big, title, sub) => `<a class="tile-link card" href="${href}"><span class="tile-link__big">${big}</span><b>${title}</b><small>${sub}</small></a>`;
   function greetingWord() {
     const h = new Date().getHours();
     const ru = h < 5 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер";
@@ -242,7 +242,7 @@
   }
   function unitLevel(lesson) {
     const u = RU.units.find(x => x.id === lesson.unit);
-    return `${u.level} · ${loc(u.name)}`;
+    return u.level === "0" ? loc(u.name) : `${u.level} · ${loc(u.name)}`;
   }
   function wordOfDay() {
     const known = RU.lessons.filter(l => S.state.lessons[l.id]?.done && l.vocab);
@@ -252,19 +252,19 @@
   }
   function recItem(r) {
     const map = {
-      retry: () => [`#/lesson/${r.lesson.id}/practice`, "🔁", t("recRetry").replace("{l}", loc(r.lesson.title)), t("recRetryD")],
-      review: () => [`#/review`, "🧠", t("recReview").replace("{n}", r.count), t("recReviewD")],
-      testout: () => [`#/testout/${r.lesson.id}`, "🚀", t("recTestout").replace("{l}", loc(r.lesson.title)), t("recTestoutD")],
-      letters: () => [`#/letters/${r.letters.join("")}`, "🔤", t("recLetters").replace("{l}", r.letters.join(" ")), t("recLettersD")],
-      weak: () => [`#/lesson/${r.lesson.id}/practice`, "💪", t("recWeak").replace("{l}", loc(r.lesson.title)), t("recWeakD")],
-      modality: () => [r.mod === "speak" ? "#/speak" : r.mod === "hand" ? "#/alphabet/trace" : r.mod === "write" ? "#/write" : "#/review", "🎯", t("recModality").replace("{m}", t("mod_" + r.mod).toLowerCase()), t("recModalityD")],
-      notebook: () => ["#/write", "📓", t("recNotebook"), t("recNotebookD")],
-      speak: () => ["#/speak", "🗣️", t("recSpeak"), t("recSpeakD")],
-      studio: () => ["#/write", "🏁", t("recStudio"), t("recStudioD")],
-      next: () => [`#/lesson/${r.lesson.id}`, "➡️", loc(r.lesson.title), ""]
+      retry: () => [`#/lesson/${r.lesson.id}/practice`, "retry", t("recRetry").replace("{l}", loc(r.lesson.title)), t("recRetryD")],
+      review: () => [`#/review`, "review", t("recReview").replace("{n}", r.count), t("recReviewD")],
+      testout: () => [`#/testout/${r.lesson.id}`, "skip", t("recTestout").replace("{l}", loc(r.lesson.title)), t("recTestoutD")],
+      letters: () => [`#/letters/${r.letters.join("")}`, "alphabet", t("recLetters").replace("{l}", r.letters.join(" ")), t("recLettersD")],
+      weak: () => [`#/lesson/${r.lesson.id}/practice`, "trend", t("recWeak").replace("{l}", loc(r.lesson.title)), t("recWeakD")],
+      modality: () => [r.mod === "speak" ? "#/speak" : r.mod === "hand" ? "#/alphabet/trace" : r.mod === "write" ? "#/write" : "#/review", "target", t("recModality").replace("{m}", t("mod_" + r.mod).toLowerCase()), t("recModalityD")],
+      notebook: () => ["#/write", "notebook", t("recNotebook"), t("recNotebookD")],
+      speak: () => ["#/speak", "speak", t("recSpeak"), t("recSpeakD")],
+      studio: () => ["#/write", "flag", t("recStudio"), t("recStudioD")],
+      next: () => [`#/lesson/${r.lesson.id}`, "arrow", loc(r.lesson.title), ""]
     };
     const [href, e, title, sub] = map[r.kind]();
-    return `<li><a href="${href}" class="rec"><span class="rec__emoji">${e}</span><span><b>${U.esc(title)}</b><small>${U.esc(sub)}</small></span>${W.icon("arrow")}</a></li>`;
+    return `<li><a href="${href}" class="rec"><span class="rec__icon">${W.icon(e)}</span><span><b>${U.esc(title)}</b><small>${U.esc(sub)}</small></span>${W.icon("arrow")}</a></li>`;
   }
 
   /* =========================================================
@@ -321,12 +321,12 @@
         <div class="row">${W.audioBtn(s[0])}${W.slowBtn(s[0])}</div></li>`).join("")}</ul></section>`;
     const tip = adaptTip(p);
     html(`<section class="shell learn">
-      <a class="back-link" href="#/path">← ${t("navPath")}</a>
+      <a class="back-link" href="#/path">${W.icon("left")} ${t("navPath")}</a>
       <header class="learn__head">
         <p class="eyebrow"><span class="marker"></span>${unitLevel(l)}</p>
         <h1 class="page-title"><span class="ru">${U.stressHtml(l.ru)}</span></h1>
         <p class="lead">${U.esc(loc(l.title))}</p>
-        ${tip ? `<p class="adapt-note">🧠 ${tip}</p>` : ""}
+        ${tip ? `${W.note("spark", tip)}` : ""}
       </header>
       ${listenFirst ? phrases + vocab + grammar : grammar + vocab + phrases}
       <div class="learn__cta card pad">
@@ -360,7 +360,7 @@
     const group = RU.letterGroups.find(g => g.id === l.group);
     const letters = RU.letters.filter(x => x.group === l.group);
     html(`<section class="shell learn">
-      <a class="back-link" href="#/path">← ${t("navPath")}</a>
+      <a class="back-link" href="#/path">${W.icon("left")} ${t("navPath")}</a>
       <header class="learn__head">
         <p class="eyebrow"><span class="marker"></span>${t("alphabetGroup")} ${l.group}/5</p>
         <h1 class="page-title">${loc(group.name)}</h1>
@@ -382,7 +382,7 @@
       <div class="lcard__body">
         <p><b class="accent">“${U.esc(x.tr[L()])}”</b> <span class="muted">[${U.esc(x.ipa)}]</span></p>
         <p>${U.esc(x.sound[L()])}</p>
-        ${tip ? `<p class="lcard__tip">💡 ${U.esc(tip[L()])}</p>` : ""}
+        ${tip ? `<p class="lcard__tip">${W.icon("bulb")}<span>${U.esc(tip[L()])}</span></p>` : ""}
         <p class="lcard__ex"><span class="ru">${U.stressHtml(x.ex[0])}</span> · ${U.esc(mean(x.ex))}</p>
         <div class="row">${W.audioBtn(x.name, t("name"))} ${W.audioBtn(x.ex[0], t("example"))} ${W.slowBtn(x.ex[0])}
           <button class="button button--small" data-trace="${x.up}">${W.icon("pen")} ${t("trace")}</button></div>
@@ -498,7 +498,7 @@
       <div class="card pad">
         <p class="eyebrow">${t("howYouDid")}</p>
         <ul class="bars">${mods.map(([m, v]) => `<li><span>${t("mod_" + m)}</span><div class="meter"><span style="width:${v.c / v.n * 100}%"></span></div><b>${v.c}/${v.n}</b></li>`).join("")}</ul>
-        <p class="adapt-note">🧠 ${adaptSummary(p, strongest, weakest, res.score)}</p>
+        ${W.note("spark", adaptSummary(p, strongest, weakest, res.score))}
       </div>
       ${res.mistakes.length ? `<div class="card pad"><p class="eyebrow">${t("toReview")}</p><ul class="mistakes">${res.mistakes.filter((m, i, a) => a.findIndex(x => (x.full || x.reveal || x.answer) === (m.full || m.reveal || m.answer)) === i).slice(0, 8).map(m => {
         const a = m.full || m.reveal || m.answer;
@@ -527,7 +527,7 @@
     if (!l) { location.hash = "#/path"; return; }
     if (S.lessonStatus(id) !== "locked") { location.hash = `#/lesson/${id}`; return; }
     html(`<section class="shell narrow">
-      <a class="back-link" href="#/path">← ${t("navPath")}</a>
+      <a class="back-link" href="#/path">${W.icon("left")} ${t("navPath")}</a>
       <p class="eyebrow"><span class="marker"></span>${t("testOutEyebrow")}</p>
       <h1 class="page-title">${U.esc(loc(l.title))}</h1>
       <p class="lead">${t("testOutIntro")}</p>
@@ -577,7 +577,7 @@
         const next = S.nextLesson();
         app.className = "";
         app.innerHTML = `<section class="shell narrow results">
-          <div class="results__score" style="--p:${Math.round(res.score * 100)}"><span>${reached >= 0 ? levelNames[reached] : "🌱"}</span></div>
+          <div class="results__score" style="--p:${Math.round(res.score * 100)}"><span>${reached >= 0 ? levelNames[reached] : W.icon("sprout")}</span></div>
           <h1 class="h2">${reached >= 0 ? t("placedAt").replace("{l}", levelNames[reached]) : t("placedZero")}</h1>
           <p class="lead">${t("placedD")}</p>
           <div class="row row--end">${next ? `<a class="button button--primary" href="#/lesson/${next.id}">${t("start")}: ${U.esc(loc(next.title))} ${W.icon("arrow")}</a>` : ""}</div>
@@ -596,11 +596,11 @@
       <h1 class="page-title">${t("alphaTitle")}</h1>
       <p class="lead muted">${t("alphaIntro")}</p>
       <div class="modes">
-        ${mode("#/alphabet/flash", "🃏", t("modeFlash"), t("modeFlashD"))}
-        ${mode(`#/letters/${RU.letters.map(l => l.up).join("")}`, "👂", t("modeQuiz"), t("modeQuizD"))}
-        ${mode("#/alphabet/trace", "✍️", t("modeTrace"), t("modeTraceD"))}
-        ${mode("#/alphabet/read", "📖", t("modeRead"), t("modeReadD"))}
-        ${mode("#/alphabet/keyboard", "⌨️", t("modeKbd"), t("modeKbdD"))}
+        ${mode("#/alphabet/flash", W.icon("cards"), t("modeFlash"), t("modeFlashD"))}
+        ${mode(`#/letters/${RU.letters.map(l => l.up).join("")}`, W.icon("ear"), t("modeQuiz"), t("modeQuizD"))}
+        ${mode("#/alphabet/trace", W.icon("hand"), t("modeTrace"), t("modeTraceD"))}
+        ${mode("#/alphabet/read", W.icon("book"), t("modeRead"), t("modeReadD"))}
+        ${mode("#/alphabet/keyboard", W.icon("kbd"), t("modeKbd"), t("modeKbdD"))}
       </div>
       <div class="section-head"><h2 class="h3">${t("allLetters")}</h2>
         <div class="seg" role="group"><button class="seg__btn is-on" data-view="print">${t("print")}</button><button class="seg__btn" data-view="cursive"><span class="cursive">${t("cursive")}</span></button></div></div>
@@ -623,7 +623,7 @@
       if (b) letterDialog(b.dataset.letter);
     });
   }
-  const mode = (href, e, title, sub) => `<a class="mode card" href="${href}"><span class="mode__emoji">${e}</span><b>${title}</b><small>${sub}</small></a>`;
+  const mode = (href, e, title, sub) => `<a class="mode card" href="${href}"><span class="mode__icon">${e}</span><b>${title}</b><small>${sub}</small></a>`;
   function letterDialog(up) {
     const x = RU.letters.find(l => l.up === up);
     const dlg = document.createElement("dialog");
@@ -650,7 +650,7 @@
     });
     let i = 0, known = 0;
     html(`<section class="shell narrow">
-      <a class="back-link" href="#/alphabet">← ${t("navAlphabet")}</a>
+      <a class="back-link" href="#/alphabet">${W.icon("left")} ${t("navAlphabet")}</a>
       <h1 class="h2">${t("modeFlash")}</h1>
       <p class="muted">${t("flashHint")}</p>
       <div class="flash"></div>
@@ -688,7 +688,7 @@
   function tracePage() {
     let cur = RU.letters[0], style = "print", upper = false;
     html(`<section class="shell">
-      <a class="back-link" href="#/alphabet">← ${t("navAlphabet")}</a>
+      <a class="back-link" href="#/alphabet">${W.icon("left")} ${t("navAlphabet")}</a>
       <h1 class="h2">${t("modeTrace")}</h1>
       <p class="muted">${t("traceIntro")}</p>
       <div class="trace-page">
@@ -720,7 +720,7 @@
     const words = U.shuffle(RU.readingWords.filter(w => w[0].length <= 9)).slice(0, 12);
     let i = 0, ok = 0;
     html(`<section class="shell narrow">
-      <a class="back-link" href="#/alphabet">← ${t("navAlphabet")}</a>
+      <a class="back-link" href="#/alphabet">${W.icon("left")} ${t("navAlphabet")}</a>
       <h1 class="h2">${t("modeKbd")}</h1>
       <p class="muted">${t("kbdIntro")}</p>
       <div class="kbdgame card pad"></div>
@@ -780,7 +780,7 @@
       app.innerHTML = `<section class="shell narrow results">
         <div class="results__score" style="--p:${Math.round(res.score * 100)}"><span>${Math.round(res.score * 100)}%</span></div>
         <h1 class="h2">${res.score >= 0.8 ? t("resExcellent") : res.score >= 0.6 ? t("resGood") : t("resKeepGoing")}</h1>
-        <p class="adapt-note">🧠 ${adaptSummary(S.profile(), null, null, res.score)}</p>
+        ${W.note("spark", adaptSummary(S.profile(), null, null, res.score))}
         <div class="row row--end"><a class="button" href="${back}">${t("back")}</a><a class="button button--primary" href="#/">${t("home")} ${W.icon("arrow")}</a></div>
       </section>`;
     } });
@@ -816,7 +816,7 @@
       <h1 class="page-title">${t("speakTitle")}</h1>
       <p class="lead muted">${t("speakIntro")}</p>
       ${voiceBanner()}
-      ${!rec ? `<p class="adapt-note">🎙️ ${record ? t("noRecognitionLab") : t("noMicLab")}</p>` : ""}
+      ${!rec ? W.note("micoff", record ? t("noRecognitionLab") : t("noMicLab")) : ""}
       <div class="card pad stress-game">
         <div class="section-head"><div><p class="eyebrow">${t("stressGame")}</p><h2 class="h3">${t("stressGameTitle")}</h2></div><button class="button button--primary" data-act="stress">${t("play")} ${W.icon("play")}</button></div>
         <div class="stress-host"></div>
@@ -866,8 +866,8 @@
     });
   }
   function voiceBanner() {
-    if (!RU.speech.canSpeak()) return `<p class="adapt-note">🔇 ${t("noTts")}</p>`;
-    if (RU.speech.checked && !RU.speech.hasVoice()) return `<p class="adapt-note">🔇 ${t("noRuVoice")}</p>`;
+    if (!RU.speech.canSpeak()) return W.note("soundoff", t("noTts"));
+    if (RU.speech.checked && !RU.speech.hasVoice()) return W.note("soundoff", t("noRuVoice"));
     return "";
   }
   function stressGame(host) {
@@ -1147,7 +1147,7 @@
         <label><input type="checkbox" data-set="phonetic" ${st.settings.phonetic ? "checked" : ""}> ${t("phonetic")} <small class="muted">${t("phoneticHelp")}</small></label>
         <label>${t("dailyGoal")}<select data-set="goal">${[5, 10, 20].map(g => `<option value="${g}" ${st.goal === g ? "selected" : ""}>${g} min</option>`).join("")}</select></label>
         <label>${t("yourName")}<input class="text-input" data-set="name" value="${U.esc(st.name)}" maxlength="30"></label>
-        <p class="muted small">${voiceStatus()}</p>
+        <p class="muted small status-line">${voiceStatus()}</p>
         <div class="row">
           <button class="button" data-act="export">${t("export")}</button>
           <label class="button">${t("import")}<input type="file" accept="application/json" data-act="import" hidden></label>
@@ -1182,9 +1182,9 @@
     });
   }
   function voiceStatus() {
-    if (!RU.speech.canSpeak()) return "🔇 " + t("noTts");
-    if (!RU.speech.hasVoice()) return "🔇 " + t("noRuVoice");
-    return "🔊 " + t("voiceOk") + (RU.speech.canRecognize() ? " · 🎙️ " + t("recOk") : " · " + t("noRecognitionShort"));
+    if (!RU.speech.canSpeak()) return W.icon("soundoff") + " " + t("noTts");
+    if (!RU.speech.hasVoice()) return W.icon("soundoff") + " " + t("noRuVoice");
+    return W.icon("sound") + " " + t("voiceOk") + (RU.speech.canRecognize() ? " · " + W.icon("mic") + " " + t("recOk") : " · " + t("noRecognitionShort"));
   }
 
   /* ---------------- boot ---------------- */
