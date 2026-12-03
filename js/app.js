@@ -389,7 +389,7 @@
         ${tip ? `<p class="lcard__tip">${W.icon("bulb")}<span>${U.esc(tip[L()])}</span></p>` : ""}
         <p class="lcard__ex"><span class="ru">${U.letterInWordHtml(x.ex[0], x.low)}</span> · ${U.esc(mean(x.ex))}</p>
         <p class="lcard__legend">${t("exLegend")}</p>
-        <div class="row">${W.audioBtn(x.name, t("name"))} ${W.audioBtn(x.ex[0], t("example"))} ${W.slowBtn(x.ex[0])}
+        <div class="row">${W.audioBtn(x.name, t("name"), "", true)} ${W.audioBtn(x.ex[0], t("example"))} ${W.slowBtn(x.ex[0])}
           <button class="button button--small" data-trace="${x.up}">${W.icon("pen")} ${t("trace")}</button></div>
       </div>
     </article>`;
@@ -645,7 +645,7 @@
     dlg.addEventListener("close", () => dlg.remove());
     document.body.appendChild(dlg);
     dlg.showModal();
-    if (X.audioOk()) RU.speech.say(x.name);
+    if (X.audioOk()) RU.speech.say(x.name, { long: true });
   }
 
   function flashcards() {
