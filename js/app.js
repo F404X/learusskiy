@@ -1109,6 +1109,33 @@
   /* =========================================================
      Progress & settings
      ========================================================= */
+  function profileRadar(st, p) {
+    const mods = S.MODS, cx = 180, cy = 132, radius = 83;
+    const point = (i, scale) => {
+      const angle = -Math.PI / 2 + 2 * Math.PI * i / mods.length;
+      return [cx + Math.cos(angle) * radius * scale, cy + Math.sin(angle) * radius * scale];
+    };
+    const coords = (i, scale) => point(i, scale).map(n => n.toFixed(2)).join(",");
+    const values = mods.map(m => st.mod[m]?.n ? Math.min(1, Math.max(0, Number(st.mod[m].acc) || 0)) : null);
+    const labels = mods.map((m, i) => `${t("mod_" + m)}: ${values[i] === null ? "—" : Math.round(values[i] * 100) + "%"}`);
+    const note = L() === "pt" ? "— indica uma habilidade ainda não avaliada." : "— means a skill has not been assessed yet.";
+    return `<figure class="profile-radar">
+      <svg class="profile-radar__svg" viewBox="0 0 360 265" role="img" aria-label="${U.esc(labels.join("; ") + ". " + note)}">
+        <g class="profile-radar__grid">${[.2,.4,.6,.8,1].map(r => `<polygon points="${mods.map((_, i) => coords(i, r)).join(" ")}"/>`).join("")}</g>
+        <g class="profile-radar__axes">${mods.map((_, i) => { const [x,y] = point(i,1); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`; }).join("")}</g>
+        ${values.some(v => v !== null) ? `<polygon class="profile-radar__shape" points="${values.map((v,i) => coords(i,v ?? 0)).join(" ")}"/>` : ""}
+        ${mods.map((m,i) => {
+          const value = values[i], [x,y] = point(i,value ?? 0), [lx,ly] = point(i,1.23);
+          const state = m === p.best ? "is-best" : m === p.weakest ? "is-weak" : "";
+          const anchor = i === 0 ? "middle" : lx > cx ? "start" : "end";
+          const labelY = i === 0 ? ly - 10 : ly;
+          return `<g class="profile-radar__attribute ${state}">${value === null ? "" : `<circle cx="${x}" cy="${y}" r="3.7"/>`}<text x="${lx}" y="${labelY}" text-anchor="${anchor}"><tspan class="profile-radar__name">${U.esc(t("mod_" + m))}</tspan><tspan class="profile-radar__value" x="${lx}" dy="17">${value === null ? "—" : Math.round(value * 100) + "%"}</tspan></text></g>`;
+        }).join("")}
+      </svg>
+      ${values.some(v => v === null) ? `<figcaption class="muted small">${note}</figcaption>` : ""}
+    </figure>`;
+  }
+
   function progress() {
     const st = S.state, p = S.profile();
     const days = [...Array(14)].map((_, i) => {
@@ -1126,10 +1153,7 @@
         <section class="card pad">
           <p class="eyebrow">${t("learningProfile")}</p>
           <h2 class="h3">${p.best ? t("youLearnBest").replace("{m}", t("mod_" + p.best).toLowerCase()) : t("profileBuilding")}</h2>
-          <ul class="bars bars--big">${S.MODS.map(m => {
-            const v = st.mod[m];
-            return `<li class="${m === p.best ? "is-best" : m === p.weakest ? "is-weak" : ""}"><span>${t("mod_" + m)}</span><div class="meter"><span style="width:${Math.round(v.acc * 100)}%"></span></div><b>${v.n ? Math.round(v.acc * 100) + "%" : "—"}</b></li>`;
-          }).join("")}</ul>
+          ${profileRadar(st, p)}
           <p class="muted small">${t("profileNote")}</p>
         </section>
         <section class="card pad">

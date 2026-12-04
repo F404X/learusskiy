@@ -895,3 +895,18 @@ body.is-welcome { padding-bottom: 0; }
   .brand { font-size: 1rem; }
   .brand .beta { display: none; }
 }
+
+/* RPG-style learning profile: five skill axes, from 0 to 100%. */
+.profile-radar { margin: .6rem 0 0; min-width: 0; }
+.profile-radar__svg { display: block; width: min(100%, 420px); height: auto; margin-inline: auto; overflow: visible; }
+.profile-radar__grid polygon { fill: none; stroke: var(--line); stroke-width: 1; }
+.profile-radar__grid polygon:last-child { stroke: var(--muted); opacity: .65; }
+.profile-radar__axes line { stroke: var(--line); stroke-width: 1; }
+.profile-radar__shape { fill: var(--accent); fill-opacity: .2; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.profile-radar__attribute { --radar-color: var(--accent); }
+.profile-radar__attribute.is-best { --radar-color: var(--ok); }
+.profile-radar__attribute.is-weak { --radar-color: var(--bad); }
+.profile-radar__attribute circle { fill: var(--radar-color); stroke: var(--panel); stroke-width: 1.5; }
+.profile-radar__attribute text { font: 600 12px var(--sans); fill: var(--text); }
+.profile-radar__attribute .profile-radar__value { fill: var(--radar-color); font: 700 14px var(--display); }
+.profile-radar figcaption { text-align: center; margin-top: 0; }
