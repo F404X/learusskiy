@@ -65,14 +65,18 @@ export function judge(raw, studentText) {
   return { pass, criteria };
 }
 
-export async function evaluate(text, { apiKey, model, fetchImpl = fetch }) {
+export async function evaluate(text, { apiKey, model, fetchImpl = fetch, timeoutMs = 20000 }) {
   let lastError;
   for (let attempt = 0; attempt < 2; attempt++) {   // one retry: models sometimes misquote
-    const res = await fetchImpl("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model, max_tokens: 1500, system: SYSTEM, messages: [{ role: "user", content: buildUserMessage(text) }] })
-    });
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeoutMs);
+    let res;
+    try {
+      res = await fetchImpl("https://api.anthropic.com/v1/messages", {
+        method: "POST", signal: ctl.signal,
+        headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+        body: JSON.stringify({ model, max_tokens: 1500, system: SYSTEM, messages: [{ role: "user", content: buildUserMessage(text) }] })
+      });
+    } catch (e) { lastError = new Error("model unreachable or timed out"); continue; } finally { clearTimeout(timer); }
     if (!res.ok) { lastError = new Error("model http " + res.status); continue; }
     try {
       const body = await res.json();

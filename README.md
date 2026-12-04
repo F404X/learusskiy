@@ -31,7 +31,26 @@ for a male voice or `--rate=-15%` for slower speech.
 
 ## Writing studio evaluation
 
-The Writing studio separates a local **format check** (lines, punctuation, characters; never a language grade) from a **language evaluation** by a rubric (task, development, coherence, comprehensibility). The evaluation runs in a Cloudflare Pages Function, `functions/api/evaluate.js`, which calls the Anthropic API. Set the secret `ANTHROPIC_API_KEY` (optionally `ANTHROPIC_MODEL`) in Cloudflare Pages > Settings > Variables and secrets. The key never reaches the browser, and the student is told before the text is sent. Without the secret, or if the call fails, the evaluation stays pending and the exercise is not marked as done.
+The Writing studio separates a local **format check** (lines, punctuation, characters; never a language grade) from a **language evaluation** by a rubric (task, development, coherence, comprehensibility). The evaluation runs in a Cloudflare Pages Function, `functions/api/evaluate.js`, which calls the Anthropic API. The key never reaches the browser, the student is told before the text is sent, and student texts are never logged (the function has no console calls). Without the evaluator, or if the call fails, times out or hits a limit, the evaluation stays **pending**: the exercise is not marked as done and no new certificate appears.
+
+### Setup (Cloudflare Pages > Settings)
+
+| What | Name | Notes |
+|---|---|---|
+| Secret | `ANTHROPIC_API_KEY` | required |
+| KV binding | `RATE_KV` | required: without it the endpoint refuses to run (fail closed), so spending cannot be unlimited by mistake |
+| Variable | `ANTHROPIC_MODEL` | optional, default `claude-sonnet-5-5`; a smaller model costs less but may judge coherence worse |
+| Variables | `PER_IP_HOUR` (5), `PER_IP_DAY` (20), `DAILY_LIMIT` (300) | optional limits; the last one is the whole site per day |
+
+Built-in protections: text of at most 4000 characters and 60 lines, request body of at most 16 KB, a 20 s timeout on the model call (one retry if the model misquotes), same-origin requests only, and the three limits above (KV counters are not atomic, so a burst can overshoot a little).
+
+### Controlling the cost before opening the site to the public
+
+1. Every evaluation is one model call: about 1k tokens of fixed instructions plus the student's text (at most ~4000 characters) as input, and at most 1500 tokens of output. Multiply by your model's current price per million tokens (check Anthropic's pricing page) to get the cost per evaluation.
+2. Worst case per day is `DAILY_LIMIT` x that cost. Choose `DAILY_LIMIT` from the daily budget you accept, not the other way round.
+3. Set a **monthly spend limit on the workspace of the API key** in the Anthropic Console. That is the hard stop; the KV counters are the soft one.
+4. Use a dedicated key for this site, so it can be revoked without touching anything else, and rotate it if it ever shows up in a log or a repository.
+5. Watch the first days (Console usage page and Cloudflare analytics) and lower the limits if needed.
 
 ## Tests
 

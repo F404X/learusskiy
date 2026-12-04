@@ -78,9 +78,14 @@ async def main(voice: str, rate: str, workers: int) -> int:
             print(f"FAILED: {text[:50]}  ({err})")
 
     await asyncio.gather(*(one(i, t) for i, t in enumerate(todo)))
+    # drop entries for texts that no longer exist (keys with a stress mark are the homograph clips of make-homographs.py)
+    manifest = {k: v for k, v in manifest.items() if k in set(texts) or "́" in k}
     for t in texts:
         if (OUT / clip_name(t)).exists():
             manifest[t] = clip_name(t)
+    used = set(manifest.values())
+    for f in OUT.glob("*.mp3"):
+        if f.name not in used: f.unlink()
     manifest_path.write_text(json.dumps(dict(sorted(manifest.items())), ensure_ascii=False, indent=0), "utf-8")
     size = sum(f.stat().st_size for f in OUT.glob("*.mp3")) / 1e6
     print(f"done: {len(manifest)} clips in the manifest, {size:.1f} MB, {len(failed)} failed")

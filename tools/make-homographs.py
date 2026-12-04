@@ -6,7 +6,10 @@ the stress on the first syllable. So:
   пла́чу  = the TTS clip as it comes (first syllable stressed), checked below
   плачу́  = the same clip with the two vowels re-shaped (Praat): first vowel shorter, quieter and lower,
             last vowel longer, louder and higher.
-Each clip is stored under its own manifest key (the word WITH its stress mark) and its own file id.
+These are CANDIDATES only: they are written to audio/pending/ and are not in the manifest, because the second one is a
+synthetic reconstruction (the unstressed vowel is not reduced like a native speaker's) and nobody has checked by ear that a
+listener hears "choro" vs "pago". The lab hides the audio buttons of these two words until a native recording exists.
+To use native recordings later: save them as audio/<sha1 of the word with its stress mark>[:12].mp3 and add the two keys to the manifest.
 The script measures duration, loudness and pitch of both vowels and fails if the stressed one
 does not dominate in each clip.
 
@@ -87,8 +90,7 @@ def gain(snd, spans_after, stressed, amount=3.0):
     return parselmouth.Sound(y, snd.sampling_frequency)
 
 def main():
-    out_dir = ROOT / "audio"; manifest_path = out_dir / "manifest.json"
-    manifest = json.loads(manifest_path.read_text("utf-8"))
+    out_dir = ROOT / "audio" / "pending"; out_dir.mkdir(exist_ok=True)
     problems, report = [], []
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -114,8 +116,6 @@ def main():
             name = hashlib.sha1(word.encode("utf-8")).hexdigest()[:12] + ".mp3"
             snd.save(str(tmp / "o.wav"), "WAV")
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp / "o.wav"), "-b:a", "64k", str(out_dir / name)], check=True)
-            manifest[word] = name
-    manifest_path.write_text(json.dumps(dict(sorted(manifest.items())), ensure_ascii=False, indent=0), "utf-8")
     for word, st, m, ok in report:
         print(f"{word}  stressed syllable #{st + 1}  " + "  ".join(f"[{i + 1}] {x['dur']:.2f}s {x['db']:.0f}dB {x['f0']:.0f}Hz" for i, x in enumerate(m)) + ("  OK" if ok else "  FAIL"))
     print("PROBLEMS: " + (", ".join(problems) if problems else "none"))

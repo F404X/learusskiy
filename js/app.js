@@ -389,7 +389,7 @@
         ${tip ? `<p class="lcard__tip">${W.icon("bulb")}<span>${U.esc(tip[L()])}</span></p>` : ""}
         <p class="lcard__ex"><span class="ru">${U.letterInWordHtml(x.ex[0], x.low)}</span> · ${U.esc(mean(x.ex))}</p>
         <p class="lcard__legend">${t("exLegend")}</p>
-        <div class="row">${W.audioBtn(x.name, t("name"), "", true)} ${W.audioBtn(x.ex[0], t("example"))} ${W.slowBtn(x.ex[0])}
+        <div class="row">${W.audioBtn(x.name, t("name"))} ${"аеёиоуыэюя".includes(x.low) ? W.audioBtn(x.name, t("sustain"), "", true) : ""} ${W.audioBtn(x.ex[0], t("example"))} ${W.slowBtn(x.ex[0])}
           <button class="button button--small" data-trace="${x.up}">${W.icon("pen")} ${t("trace")}</button></div>
       </div>
     </article>`;
@@ -645,7 +645,7 @@
     dlg.addEventListener("close", () => dlg.remove());
     document.body.appendChild(dlg);
     dlg.showModal();
-    if (X.audioOk()) RU.speech.say(x.name, { long: true });
+    if (X.audioOk()) RU.speech.say(x.name);
   }
 
   function flashcards() {
@@ -831,12 +831,12 @@
       ${RU.pron.map(sec => `<section class="pron card pad">
         <p class="eyebrow">${loc(sec.title)}</p>
         <p>${loc(sec.text)}</p>
-        <ul class="pron__list">${sec.items.map(([ru, note]) => {
+        <ul class="pron__list">${sec.items.map(([ru, note, opt]) => {
           const parts = note.split(" / ");
           const n = parts.length > 1 ? (L() === "pt" ? parts[1] : parts[0]) : note;
           return `<li class="pron__item">
             <div><p class="ru">${U.stressHtml(ru)}</p><p class="muted small">${U.esc(n)}</p><p class="pron__result small" aria-live="polite"></p></div>
-            <div class="row">${W.audioBtn(ru)}${W.slowBtn(ru)}${rec ? `<button class="mic-btn mic-btn--sm" data-rec="${U.esc(ru)}" aria-label="${U.esc(t("tapAndSpeak"))}">${W.icon("mic")}</button>` : record ? `<button class="mic-btn mic-btn--sm" data-record aria-label="${U.esc(t("recordYourself"))}">${W.icon("mic")}</button>` : ""}</div>
+            <div class="row">${opt?.pending ? `<small class="muted">${t("pendingNative")}</small>` : `${W.audioBtn(ru)}${W.slowBtn(ru)}`}${rec ? `<button class="mic-btn mic-btn--sm" data-rec="${U.esc(ru)}" aria-label="${U.esc(t("tapAndSpeak"))}">${W.icon("mic")}</button>` : record ? `<button class="mic-btn mic-btn--sm" data-record aria-label="${U.esc(t("recordYourself"))}">${W.icon("mic")}</button>` : ""}</div>
           </li>`;
         }).join("")}</ul></section>`).join("")}
     </section>`);
@@ -1063,6 +1063,7 @@
         const res = await fetch("/api/evaluate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
         const body = await res.json();
         if (res.ok && body.status === "ok") verdict = body;
+        else if (res.status === 429) { btn.disabled = false; out.innerHTML = `<p class="note-pending">${W.icon("spark")} ${t("evalLimit")}</p>`; return; }
       } catch (e) { /* offline or no server: the evaluation stays pending */ }
       btn.disabled = false;
       if (!verdict) { out.innerHTML = `<p class="note-pending">${W.icon("spark")} ${t("evalPending")}</p>`; return; }
