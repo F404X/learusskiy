@@ -917,3 +917,5 @@ body.is-welcome { padding-bottom: 0; }
 .sc-preview { min-height: 1.6rem; margin: .6rem 0; }
 .sc-error { color: var(--bad); }
 .restore-offer { margin-block: 1rem; }
+.pref__label { margin: 1rem 0 .4rem; font-weight: 600; }
+.pref__label:first-of-type { margin-top: .4rem; }

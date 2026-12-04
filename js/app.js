@@ -111,21 +111,38 @@
           <button class="choice ${L() === "en" ? "is-on" : ""}" data-lang="en"><b>English</b><small>I speak English</small></button>
           <button class="choice ${L() === "pt" ? "is-on" : ""}" data-lang="pt"><b>Português</b><small>Eu falo português</small></button>
         </div>`,
-      () => `<p class="eyebrow">02 · ${t("wizNameEyebrow")}</p><h2>${t("wizName")}</h2>
+      () => {
+        const st = S.state.settings, theme = root.dataset.theme, tl = st.translit;
+        const pick = (attr, val, on, label, hint) => `<button class="choice ${on ? "is-on" : ""}" ${attr}="${val}" aria-pressed="${on}"><b>${label}</b>${hint ? `<small>${hint}</small>` : ""}</button>`;
+        return `<p class="eyebrow">02 · ${t("wizPrefEyebrow")}</p><h2>${t("wizPref")}</h2>
+        <p class="pref__label">${t("prefTheme")}</p>
+        <div class="choice-grid">${pick("data-pref-theme", "light", theme === "light", t("dark") === "Dark" ? "☀ Light" : "☀ Claro")}${pick("data-pref-theme", "dark", theme === "dark", t("dark") === "Dark" ? "☾ Dark" : "☾ Escuro")}</div>
+        <p class="pref__label">${t("prefTranslit")} <small class="muted">${t("prefTranslitHint")}</small></p>
+        <div class="choice-grid choice-grid--3">${["auto", "on", "off"].map(v => pick("data-pref-translit", v, tl === v, t("pt_" + v))).join("")}</div>
+        <p class="pref__label">${t("prefSound")}</p>
+        <div class="choice-grid">${pick("data-pref-autoplay", "1", st.autoplay, t("prefAutoplayOn"))}${pick("data-pref-autoplay", "0", !st.autoplay, t("prefAutoplayOff"))}</div>
+        ${RU.backup.supported() ? `<p class="pref__label">${t("prefBackup")} <small class="muted">${t("prefBackupHint")}</small></p>
+        <div class="choice-grid">${pick("data-pref-pm", "1", !!st.pwBackup, t("prefYes"))}${pick("data-pref-pm", "0", !st.pwBackup, t("prefNo"))}</div>` : ""}
+        <p class="pref__label">${t("prefImport")}</p>
+        <div class="row"><a class="button" href="#/restore">${t("prefImportCode")}</a>
+          <label class="button">${t("prefImportFile")}<input type="file" accept="application/json" data-act="wiz-import" hidden></label></div>
+        <p class="muted small">${t("prefLater")}</p>`;
+      },
+      () => `<p class="eyebrow">03 · ${t("wizNameEyebrow")}</p><h2>${t("wizName")}</h2>
         <input class="text-input" id="wiz-name" maxlength="30" value="${U.esc(S.state.name)}" placeholder="${U.esc(t("wizNamePh"))}" autocomplete="given-name">
         <p class="muted small">${t("wizNameHint")}</p>`,
-      () => `<p class="eyebrow">03 · ${t("wizLevelEyebrow")}</p><h2>${t("wizLevel")}</h2>
+      () => `<p class="eyebrow">04 · ${t("wizLevelEyebrow")}</p><h2>${t("wizLevel")}</h2>
         <div class="choice-list">
           ${[["zero", "sprout", "lvlZero", "lvlZeroD"], ["abc", "alphabet", "lvlAbc", "lvlAbcD"], ["test", "target", "lvlTest", "lvlTestD"]].map(([v, e, a, d]) =>
             `<button class="choice choice--row ${level === v ? "is-on" : ""}" data-level="${v}"><span class="choice__icon">${W.icon(e)}</span><span><b>${t(a)}</b><small>${t(d)}</small></span></button>`).join("")}
         </div>`,
-      () => `<p class="eyebrow">04 · ${t("wizStyleEyebrow")}</p><h2>${t("wizStyle")}</h2>
+      () => `<p class="eyebrow">05 · ${t("wizStyleEyebrow")}</p><h2>${t("wizStyle")}</h2>
         <p class="muted small">${t("wizStyleHint")}</p>
         <div class="choice-grid choice-grid--3">
           ${[["read", "eye"], ["listen", "ear"], ["write", "kbd"], ["speak", "speak"], ["hand", "hand"]].map(([m, e]) =>
             `<button class="choice ${picks.has(m) ? "is-on" : ""}" data-mod="${m}" aria-pressed="${picks.has(m)}"><span class="choice__icon">${W.icon(e)}</span><b>${t("mod_" + m)}</b></button>`).join("")}
         </div>`,
-      () => `<p class="eyebrow">05 · ${t("wizGoalEyebrow")}</p><h2>${t("wizGoal")}</h2>
+      () => `<p class="eyebrow">06 · ${t("wizGoalEyebrow")}</p><h2>${t("wizGoal")}</h2>
         <div class="choice-grid choice-grid--3">
           ${[[5, "goal5"], [10, "goal10"], [20, "goal20"]].map(([g, k]) =>
             `<button class="choice ${S.state.goal === g ? "is-on" : ""}" data-goal="${g}"><b>${g} min</b><small>${t(k)}</small></button>`).join("")}
@@ -143,6 +160,10 @@
     wiz.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.lang) { S.state.lang = b.dataset.lang; S.save(); paintChrome(); route(); return; }
+      if (b.dataset.prefTheme) { try { localStorage.setItem("theme", b.dataset.prefTheme); } catch { /* ignore */ } applyTheme(b.dataset.prefTheme); }
+      if (b.dataset.prefTranslit) { S.state.settings.translit = b.dataset.prefTranslit; S.save(); }
+      if (b.dataset.prefAutoplay) { S.state.settings.autoplay = b.dataset.prefAutoplay === "1"; S.save(); }
+      if (b.dataset.prefPm) { S.state.settings.pwBackup = b.dataset.prefPm === "1"; S.save(); }
       if (b.dataset.level) level = b.dataset.level;
       if (b.dataset.mod) picks.has(b.dataset.mod) ? picks.delete(b.dataset.mod) : picks.add(b.dataset.mod);
       if (b.dataset.goal) S.state.goal = +b.dataset.goal;
@@ -153,12 +174,21 @@
       }
       draw();
     });
+    wiz.addEventListener("change", e => {
+      if (e.target.dataset.act !== "wiz-import") return;
+      const f = e.target.files[0]; if (!f) return;
+      f.text().then(txt => {
+        try { if (!S.importState(JSON.parse(txt))) throw 0; S.state.onboarded = true; S.save(); paintChrome(); location.hash = "#/"; }
+        catch { alert(t("importError")); }
+      });
+    });
     function finish() {
       // Self-reported preferences are a gentle prior; real answers soon override them.
       picks.forEach(m => { S.state.mod[m].acc = 0.7; });
       S.state.onboarded = true;
       if (level === "abc") placeThrough("abc5");
       S.save();
+      if (S.state.settings.pwBackup) RU.backup.store(true);
       location.hash = level === "test" ? "#/placement" : "#/";
     }
     draw();

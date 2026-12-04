@@ -169,6 +169,10 @@ RU.i18n = {
     scValid: "Valid code.", scBadFormat: "That doesn't look like a save code.", scBadCheck: "The code has a typo: one of the characters is wrong. Check it and try again.",
     scNoPm: "Nothing found in the password manager.", scReplaceWarn: "This replaces the lessons, scores, XP and settings on this device. Your name, notebook and writing text stay.",
     scSummary: "{d} of {n} lessons done · {xp} XP · {s}-day streak", scFound: "We found saved progress.", scHave: "Already have a save code? Restore it",
+    wizPrefEyebrow: "Preferences", wizPref: "Set it up your way", prefTheme: "Look", prefTranslit: "Show pronunciation in Latin letters?", prefTranslitHint: "(helps at first, fades as you learn)",
+    pt_auto: "Automatic", pt_on: "Always", pt_off: "Never", prefSound: "Audio", prefAutoplayOn: "Play audio automatically", prefAutoplayOff: "Only when I tap",
+    prefBackup: "Keep a backup in your browser's password manager?", prefBackupHint: "(survives clearing site data)", prefYes: "Yes, back it up", prefNo: "No, thanks",
+    prefImport: "Already learning? Bring your progress", prefImportCode: "Use a save code", prefImportFile: "Import a backup file", prefLater: "You can change all of this later on the Progress page.",
     voiceOk: "Russian voice ready", recOk: "speech checking available", noRecognitionShort: "speech checking unavailable in this browser"
   },
 
@@ -339,6 +343,10 @@ RU.i18n = {
     scValid: "Código válido.", scBadFormat: "Isso não parece um código de save.", scBadCheck: "O código tem um erro de digitação: algum caractere está errado. Confira e tente de novo.",
     scNoPm: "Nada encontrado no gerenciador de senhas.", scReplaceWarn: "Isso substitui lições, notas, XP e configurações deste aparelho. Seu nome, caderno e texto de escrita permanecem.",
     scSummary: "{d} de {n} lições feitas · {xp} XP · {s} dias seguidos", scFound: "Encontramos um progresso salvo.", scHave: "Já tem um código de save? Restaure aqui",
+    wizPrefEyebrow: "Preferências", wizPref: "Deixe do seu jeito", prefTheme: "Aparência", prefTranslit: "Mostrar a pronúncia em letras latinas?", prefTranslitHint: "(ajuda no começo, some conforme você aprende)",
+    pt_auto: "Automática", pt_on: "Sempre", pt_off: "Nunca", prefSound: "Áudio", prefAutoplayOn: "Tocar o áudio automaticamente", prefAutoplayOff: "Só quando eu tocar",
+    prefBackup: "Guardar um backup no gerenciador de senhas do navegador?", prefBackupHint: "(sobrevive à limpeza de dados do site)", prefYes: "Sim, fazer backup", prefNo: "Não, obrigado",
+    prefImport: "Já estuda? Traga seu progresso", prefImportCode: "Usar um código de save", prefImportFile: "Importar arquivo de backup", prefLater: "Você pode mudar tudo isso depois na página Progresso.",
     voiceOk: "Voz em russo pronta", recOk: "avaliação de fala disponível", noRecognitionShort: "avaliação de fala indisponível neste navegador"
   }
 };
