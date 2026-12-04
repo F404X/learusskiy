@@ -10,6 +10,8 @@
   <meta property="og:description" content="Adaptive Russian course for English and Portuguese speakers: alphabet, speaking, writing.">
   <title>learusskiy · Russian from А to Я</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="preload" href="fonts/IBMPlexSans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts/fonts.css">
   <script>
@@ -48,6 +50,7 @@
 
   <noscript><p class="shell">This course needs JavaScript. / Este curso precisa de JavaScript.</p></noscript>
 
+  <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
   <script src="js/util.js"></script>
   <script src="js/alphabet.js"></script>
   <script src="js/course.js"></script>
