@@ -41,7 +41,7 @@
     [/^\/testout\/([\w-]+)$/, testOut], [/^\/placement$/, placement],
     [/^\/alphabet$/, alphabet], [/^\/alphabet\/flash$/, flashcards], [/^\/alphabet\/trace$/, tracePage],
     [/^\/alphabet\/keyboard$/, keyboardPage], [/^\/alphabet\/read$/, readWords], [/^\/letters\/(.+)$/, letterDrill],
-    [/^\/type(?:\/(\w+))?$/, typing], [/^\/review$/, review], [/^\/speak$/, speak], [/^\/write$/, studio], [/^\/progress$/, progress]
+    [/^\/training$/, training], [/^\/type(?:\/(\w+))?$/, typing], [/^\/review$/, review], [/^\/speak$/, speak], [/^\/write$/, studio], [/^\/progress$/, progress]
   ];
   function route() {
     cleanup?.(); cleanup = null;
@@ -70,10 +70,11 @@
     const sec = "/" + (hash.split("/")[1] || "");
     document.querySelectorAll("[data-nav]").forEach(a => {
       const target = a.getAttribute("href").slice(1);
-      const on = target === sec || (sec === "/lesson" && target === "/path") || (sec === "/letters" && target === "/alphabet") || (sec === "/testout" && target === "/path");
+      const on = target === sec || (sec === "/lesson" && target === "/path") || (["/alphabet", "/letters", "/review", "/speak", "/write", "/type"].includes(sec) && target === "/training") || (sec === "/testout" && target === "/path");
       a.classList.toggle("is-active", on);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
+    document.body.classList.toggle("is-welcome", sec === "/welcome");
     document.body.classList.toggle("is-focus", /^\/(lesson\/[\w-]+\/practice|testout|placement|letters)/.test(hash) || hash.startsWith("/review") && app.querySelector(".session"));
   }
   addEventListener("hashchange", route);
@@ -178,6 +179,7 @@
     const next = S.nextLesson();
     const recs = S.recommendations();
     const due = S.dueKeys().length;
+    const recommendations = recs.filter(r => r.kind !== "next").slice(0, 5);
     const prog = Math.min(1, todayXp() / goalXp());
     const learned = Object.entries(st.items).filter(([k]) => k.startsWith("v:") && S.strength(k) >= 0.5).length;
     const wod = wordOfDay();
@@ -186,7 +188,7 @@
         <div>
           <p class="eyebrow"><span class="marker"></span>${greetingWord()}</p>
           <h1 class="page-title">${st.name ? `${U.esc(st.name)}, ${t("homeTitle")}` : t("homeTitle").replace(/^./, c => c.toUpperCase())}</h1>
-          <p class="muted">${paceLine()}</p>
+
         </div>
         <div class="goal">
           <svg viewBox="0 0 44 44" class="goal__ring" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="19" style="stroke-dasharray:${(prog * 119.4).toFixed(1)} 119.4"/></svg>
@@ -202,11 +204,16 @@
           <p class="muted">${next.kind === "alphabet" ? t("alphaPracticeHint") : t("continueHint")}</p>
           <span class="button button--primary">${t("start")} ${W.icon("arrow")}</span>
         </div></a>` : `<div class="card pad"><h2>${t("courseDone")}</h2><p class="muted">${t("courseDoneHint")}</p></div>`}
+      <div class="home-actions">
+        <a class="card quick-action" href="#/review"><span class="quick-action__icon">${W.icon("review")}</span><span><b>${t("navReview")}</b><small>${due ? due + " · " + t("tileReviewDue") : t("tileReview")}</small></span>${W.icon("arrow")}</a>
+        <a class="card quick-action" href="#/training"><span class="quick-action__icon">${W.icon("target")}</span><span><b>${t("trainingHome")}</b><small>${t("trainingHomeD")}</small></span>${W.icon("arrow")}</a>
+      </div>
       <div class="home__grid">
         <section class="card pad">
           <p class="eyebrow">${t("forYou")}</p>
           <h2 class="h3">${t("recsTitle")}</h2>
-          <ul class="recs">${recs.filter(r => r.kind !== "next").slice(0, 5).map(recItem).join("") || `<li class="muted">${t("recsEmpty")}</li>`}</ul>
+          <ul class="recs">${recommendations.slice(0, 2).map(recItem).join("") || `<li class="muted">${t("recsEmpty")}</li>`}</ul>
+          ${recommendations.length > 2 ? `<details class="more-recs"><summary>${t("moreRecs")}</summary><ul class="recs">${recommendations.slice(2).map(recItem).join("")}</ul></details>` : ""}
         </section>
         <section class="card pad wod">
           <p class="eyebrow">${t("wordOfDay")}</p>
@@ -215,18 +222,27 @@
           <div class="row">${W.audioBtn(wod[0], t("listen"))} ${W.slowBtn(wod[0])}</div>
         </section>
       </div>
+      <details class="disclosure card home-stats"><summary>${t("homeDetails")}</summary><div class="disclosure__body"><p class="muted">${paceLine()}</p>
+      <div class="stats">
+        <div><b>${st.xp}</b><span>XP</span></div>
+        <div><b>${RU.lessons.filter(l => st.lessons[l.id]?.done).length}/${RU.lessons.length}</b><span>${t("lessons")}</span></div>
+        <div><b>${learned}</b><span>${t("wordsLearned")}</span></div>
+        <div><b>${st.notebook.length}</b><span>${t("texts")}</span></div>
+      </div><a class="back-link" href="#/progress">${t("navProgress")} ${W.icon("arrow")}</a></div></details>
+    </section>`);
+  }
+  function training() {
+    const st = S.state;
+    const due = S.dueKeys().length;
+    html(`<section class="shell training">
+      <h1 class="page-title">${t("navTraining")}</h1>
+      <p class="lead">${t("trainingIntro")}</p>
       <div class="tiles">
         ${tile("#/alphabet", "Аа", t("navAlphabet"), t("tileAlphabet"))}
         ${tile("#/review", due, t("navReview"), due ? t("tileReviewDue") : t("tileReview"))}
         ${tile("#/speak", W.icon("speak"), t("navSpeak"), t("tileSpeak"))}
         ${tile("#/write", W.icon("write"), t("navWrite"), t("tileWrite"))}
         ${tile("#/type", W.icon("kbd"), t("tileTypeTitle"), S.typingReady() && !st.typing.runs.length ? t("tileTypeNew") : st.typing.runs.length ? t("tileTypeBest").replace("{n}", Math.max(...Object.values(st.typing.best).map(b => Math.round(b.wpm)))) : t("tileType"))}
-      </div>
-      <div class="stats">
-        <div><b>${st.xp}</b><span>XP</span></div>
-        <div><b>${RU.lessons.filter(l => st.lessons[l.id]?.done).length}/${RU.lessons.length}</b><span>${t("lessons")}</span></div>
-        <div><b>${learned}</b><span>${t("wordsLearned")}</span></div>
-        <div><b>${st.notebook.length}</b><span>${t("texts")}</span></div>
       </div>
     </section>`);
   }
@@ -275,18 +291,19 @@
      Course path
      ========================================================= */
   function path() {
+    const currentUnit = S.nextLesson()?.unit || RU.units[RU.units.length - 1]?.id;
     html(`<section class="shell">
       <p class="eyebrow"><span class="marker"></span>${t("pathEyebrow")}</p>
       <h1 class="page-title">${t("pathTitle")}</h1>
-      <p class="muted lead">${t("pathIntro")}</p>
+      <p class="muted lead">${t("pathIntro")}</p><p class="muted small course-hint">${t("courseHint")}</p>
       ${RU.units.map(u => {
         const lessons = RU.lessons.filter(l => l.unit === u.id);
         const done = lessons.filter(l => S.state.lessons[l.id]?.done).length;
-        return `<section class="unit">
-          <header class="unit__head"><span class="unit__level">${u.level}</span><div><h2 class="h3">${loc(u.name)}</h2><small class="muted">${done}/${lessons.length} ${t("completed")}</small></div>
-          <div class="meter"><span style="width:${(done / lessons.length) * 100}%"></span></div></header>
+        return `<details class="unit course-unit card" ${u.id === currentUnit ? "open" : ""}>
+          <summary class="unit__head"><span class="unit__level">${u.level}</span><div><h2 class="h3">${loc(u.name)}</h2><small class="muted">${done}/${lessons.length} ${t("completed")}</small></div>
+          <div class="meter"><span style="width:${(done / lessons.length) * 100}%"></span></div></summary>
           <ol class="lessons">${lessons.map(l => lessonCard(l)).join("")}</ol>
-        </section>`;
+        </details>`;
       }).join("")}
     </section>`);
   }
@@ -332,7 +349,8 @@
         <p class="lead">${U.esc(loc(l.title))}</p>
         ${tip ? `${W.note("spark", tip)}` : ""}
       </header>
-      ${listenFirst ? phrases + vocab + grammar : grammar + vocab + phrases}
+      <p class="muted small lesson-hint">${t("lessonSections")}</p>
+      ${(listenFirst ? [["phrases", phrases], ["words", vocab], ["lessonGrammar", grammar]] : [["lessonGrammar", grammar], ["words", vocab], ["phrases", phrases]]).map(([label, content], i) => `<details class="disclosure card lesson-section" ${i === 0 ? "open" : ""}><summary><span class="section-number">${i+1}</span>${t(label)}</summary><div class="disclosure__body">${content}</div></details>`).join("")}
       <div class="learn__cta card pad">
         <div><b>${t("readyToPractice")}</b><p class="muted small">${t("practiceHint")}</p></div>
         <a class="button button--primary" href="#/lesson/${l.id}/practice">${t("practice")} ${W.icon("arrow")}</a>
@@ -828,8 +846,7 @@
         <div class="section-head"><div><p class="eyebrow">${t("stressGame")}</p><h2 class="h3">${t("stressGameTitle")}</h2></div><button class="button button--primary" data-act="stress">${t("play")} ${W.icon("play")}</button></div>
         <div class="stress-host"></div>
       </div>
-      ${RU.pron.map(sec => `<section class="pron card pad">
-        <p class="eyebrow">${loc(sec.title)}</p>
+      ${RU.pron.map(sec => `<details class="pron disclosure card"><summary>${loc(sec.title)}</summary><div class="disclosure__body">
         <p>${loc(sec.text)}</p>
         <ul class="pron__list">${sec.items.map(([ru, note, opt]) => {
           const parts = note.split(" / ");
@@ -838,7 +855,7 @@
             <div><p class="ru">${U.stressHtml(ru)}</p><p class="muted small">${U.esc(n)}</p><p class="pron__result small" aria-live="polite"></p></div>
             <div class="row">${opt?.pending ? `<small class="muted">${t("pendingNative")}</small>` : `${W.audioBtn(ru)}${W.slowBtn(ru)}`}${rec ? `<button class="mic-btn mic-btn--sm" data-rec="${U.esc(ru)}" aria-label="${U.esc(t("tapAndSpeak"))}">${W.icon("mic")}</button>` : record ? `<button class="mic-btn mic-btn--sm" data-record aria-label="${U.esc(t("recordYourself"))}">${W.icon("mic")}</button>` : ""}</div>
           </li>`;
-        }).join("")}</ul></section>`).join("")}
+        }).join("")}</ul></div></details>`).join("")}
     </section>`);
     app.addEventListener("click", async e => {
       const r = e.target.closest("[data-rec]");
@@ -919,12 +936,12 @@
       <p class="lead muted">${t("studioIntro")}</p>
       ${st.studio.done ? `<div class="certificate card"><p class="eyebrow">${t("certEyebrow")}</p><p class="certificate__ru">Ты пи́шешь по-ру́сски!</p><p>${t("certText").replace("{n}", st.name || "—")}</p></div>` : ""}
       <div class="studio">
-        <aside class="studio__guide card pad">
+        <details class="studio__guide disclosure card"><summary>${t("studyGuide")}</summary><div class="disclosure__body">
           <p class="eyebrow">${t("outline")}</p>
           <ol class="outline">${RU.studio.map(s => `<li><b>${loc(s)}</b><div class="starters">${s.starters.map(x => `<button class="chip" data-ins="${U.esc(U.plain(x))}">${U.esc(U.plain(x))}</button>`).join("")}</div></li>`).join("")}</ol>
           <p class="eyebrow">${t("connectors")}</p>
           <div class="starters">${CONNECTORS.map(c => `<button class="chip" data-ins="${c} ">${c}</button>`).join("")}</div>
-        </aside>
+        </div></details>
         <div class="studio__main">
           <div class="editor card">
             <div class="editor__lines"><ol class="editor__gutter" aria-hidden="true"></ol><textarea class="cyr-input editor__text editor__text--big" lang="ru" spellcheck="false" placeholder="${U.esc(t("studioPh"))}">${U.esc(st.studio.text)}</textarea></div>
@@ -938,15 +955,15 @@
           <div class="report" aria-live="polite"></div>
           ${selfReviewHtml(st)}
           <div class="readaloud card pad" hidden></div>
-          <section class="notebook">
-            <h2 class="h3">${t("notebook")} <small class="muted">(${st.notebook.length})</small></h2>
+          <details class="notebook disclosure card">
+            <summary>${t("notebook")} <small class="muted">(${st.notebook.length})</small></summary><div class="disclosure__body">
             ${st.notebook.length ? `<ul class="notes">${st.notebook.slice().reverse().map((n, ri) => {
               const l = RU.lessons.find(x => x.id === n.id);
               const idx = st.notebook.length - 1 - ri;
               return `<li class="note card"><p class="eyebrow">${U.esc(l ? loc(l.title) : "")} · ${U.fmtDate(n.t, L())}</p><pre class="note__text">${U.esc(n.text)}</pre>
                 <div class="row">${X.audioOk() ? W.audioBtn(n.text, t("listen")) : ""}<button class="button button--small" data-use="${idx}">${t("useInText")}</button></div></li>`;
             }).join("")}</ul>` : `<p class="muted">${t("notebookEmpty")}</p>`}
-          </section>
+          </div></details>
         </div>
       </div>
     </section>`);

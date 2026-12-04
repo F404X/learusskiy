@@ -3,6 +3,17 @@ window.RU = window.RU || {};
 
 RU.i18n = {
   en: {
+    navTraining: "Practice",
+    trainingIntro: "Choose a skill to practice at your own pace.",
+    trainingHome: "Practice a skill",
+    trainingHomeD: "Alphabet, pronunciation, writing, typing and review.",
+    moreRecs: "More recommendations",
+    homeDetails: "Your learning statistics",
+    studyGuide: "Writing guide",
+    lessonGrammar: "Grammar",
+    openSection: "Open section",
+    lessonSections: "Study this lesson in three parts. Open each section when you’re ready.",
+    courseHint: "Your current level is open. Select any other level to see its lessons.",
     skip_link: "Skip to content",
     navType: "Typing", ttTitle: "Typing test", ttIntro: "Type the words as fast and as accurately as you can. The clock starts with your first key.", ttSource: "Text", ttSrc_letters: "Letters", ttSrc_words: "Words", ttSrc_sentences: "Sentences", ttSrc_focus: "Weak spots", ttMode_time: "time", ttMode_words: "words", ttSec: "s", ttMeaning: "Meanings", ttOsk: "On-screen keyboard", ttLatin: "Latin keys → Cyrillic", ttBlur: "Click here or press any key to focus", ttHelp: "Tab starts a new test. You can type е instead of ё.", ttWpm: "wpm", ttAcc: "accuracy", ttRaw: "raw", ttChars: "characters", ttCharsD: "correct / incorrect / extra / missed", ttConsist: "consistency", ttTime: "time", ttTestType: "test type", ttLevel: "pace", ttErrs: "errors", ttNewBest: "New personal best!", ttFirstRun: "First result saved. Now beat it!", ttBest: "Your best for this test: {n} wpm", ttRetry: "Same words again", ttNext: "New test", ttFocusBtn: "Practice weak letters", ttWeak: "Letters to work on", ttWeakNone: "No letter gave you trouble this time. Nice!", ttLv0: "Warming up", ttLv1: "Getting the hang of it", ttLv2: "Steady typist", ttLv3: "Fast", ttLv4: "Flying", ttFbShort: "Too short to measure well. Try at least 15 seconds.", ttFbAcc: "Accuracy is under 90%. Slow down a little: first get it right, then speed up.", ttFbFast: "Clean and fast. Try a longer test, or sentences.", ttFbOk: "Solid. Keep an eye on the letters above.", recTyping: "Test your typing speed", recTypingD: "You know the alphabet now. Time to find the letters on the keyboard.", recTypeFocus: "Practice slow letters: {l}", recTypeFocusD: "A short test built around them.", tileTypeTitle: "Typing", tileType: "Speed and accuracy", tileTypeNew: "New: test your speed", tileTypeBest: "Best: {n} wpm", modeType: "Speed typing", modeTypeD: "Words per minute, time limits and weak-letter drills", typeUnlocked: "New: now that you know the alphabet, you can test and train your typing speed.", typeUnlockedGo: "Try the typing test",
     navHome: "Home", navPath: "Course", navAlphabet: "Alphabet", navReview: "Review", navSpeak: "Speak", navWrite: "Write", navProgress: "Progress",
@@ -152,6 +163,17 @@ RU.i18n = {
   },
 
   pt: {
+    navTraining: "Praticar",
+    trainingIntro: "Escolha uma habilidade para praticar no seu ritmo.",
+    trainingHome: "Praticar uma habilidade",
+    trainingHomeD: "Alfabeto, pronúncia, escrita, digitação e revisão.",
+    moreRecs: "Mais recomendações",
+    homeDetails: "Suas estatísticas de aprendizado",
+    studyGuide: "Guia de escrita",
+    lessonGrammar: "Gramática",
+    openSection: "Abrir seção",
+    lessonSections: "Estude a lição em três partes. Abra cada seção quando estiver pronto.",
+    courseHint: "Seu nível atual está aberto. Selecione outro nível para ver as lições.",
     skip_link: "Pular para o conteúdo",
     navType: "Digitar", ttTitle: "Teste de datilografia", ttIntro: "Digite as palavras com a maior velocidade e precisão que conseguir. O relógio começa na primeira tecla.", ttSource: "Texto", ttSrc_letters: "Letras", ttSrc_words: "Palavras", ttSrc_sentences: "Frases", ttSrc_focus: "Pontos fracos", ttMode_time: "tempo", ttMode_words: "palavras", ttSec: "s", ttMeaning: "Significados", ttOsk: "Teclado na tela", ttLatin: "Teclas latinas → cirílico", ttBlur: "Clique aqui ou aperte qualquer tecla para focar", ttHelp: "Tab começa um novo teste. Você pode digitar е no lugar de ё.", ttWpm: "ppm", ttAcc: "precisão", ttRaw: "bruto", ttChars: "caracteres", ttCharsD: "certos / errados / extras / faltando", ttConsist: "consistência", ttTime: "tempo", ttTestType: "tipo de teste", ttLevel: "ritmo", ttErrs: "erros", ttNewBest: "Novo recorde pessoal!", ttFirstRun: "Primeiro resultado salvo. Agora é superar!", ttBest: "Seu melhor neste teste: {n} ppm", ttRetry: "Mesmas palavras", ttNext: "Novo teste", ttFocusBtn: "Treinar letras fracas", ttWeak: "Letras para treinar", ttWeakNone: "Nenhuma letra deu trabalho desta vez. Muito bem!", ttLv0: "Aquecendo", ttLv1: "Pegando o jeito", ttLv2: "Digitação firme", ttLv3: "Rápido", ttLv4: "Voando", ttFbShort: "Muito curto para medir bem. Tente pelo menos 15 segundos.", ttFbAcc: "A precisão ficou abaixo de 90%. Diminua um pouco o ritmo: primeiro acertar, depois acelerar.", ttFbFast: "Limpo e rápido. Experimente um teste mais longo ou as frases.", ttFbOk: "Bom resultado. Fique de olho nas letras acima.", recTyping: "Teste sua velocidade de digitação", recTypingD: "Você já conhece o alfabeto. Hora de achar as letras no teclado.", recTypeFocus: "Treine as letras lentas: {l}", recTypeFocusD: "Um teste curto montado em torno delas.", tileTypeTitle: "Datilografia", tileType: "Velocidade e precisão", tileTypeNew: "Novo: teste sua velocidade", tileTypeBest: "Melhor: {n} ppm", modeType: "Datilografia", modeTypeD: "Palavras por minuto, limite de tempo e treino das letras fracas", typeUnlocked: "Novidade: agora que você conhece o alfabeto, pode testar e treinar sua velocidade de digitação.", typeUnlockedGo: "Fazer o teste de digitação",
     navHome: "Início", navPath: "Curso", navAlphabet: "Alfabeto", navReview: "Revisão", navSpeak: "Falar", navWrite: "Escrever", navProgress: "Progresso",
