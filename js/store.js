@@ -58,6 +58,7 @@ RU.store = (() => {
 
   const save = () => {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
+    RU.backup?.touch();
   };
 
   const reset = () => {
@@ -65,7 +66,33 @@ RU.store = (() => {
     state = fresh();
     state.lang = lang;
     save();
+    RU.backup?.wipe();
   };
+
+  /* ---------------- save code ---------------- */
+
+  const exportCode = () => RU.savecode.encode(state, api);
+  const previewCode = text => { const r = RU.savecode.decode(text); return r.ok ? { ok: true, data: r.data, summary: RU.savecode.summary(r.data) } : r; };
+  // Replace the progress in `state` with the one in a code; free text (name, notebook, studio, typing) stays.
+  function importCode(text) {
+    const r = RU.savecode.decode(text);
+    if (!r.ok) return r;
+    RU.savecode.apply(state, r.data, api);
+    save();
+    return { ok: true, summary: RU.savecode.summary(r.data) };
+  }
+  // Replace everything with a full JSON backup (export file, or a mirror kept by RU.backup).
+  function importState(obj) {
+    if (!obj || obj.v !== 1) return false;
+    state = Object.assign(fresh(), obj);
+    state.mod = Object.assign(fresh().mod, obj.mod);
+    state.settings = Object.assign(fresh().settings, obj.settings);
+    state.studio = Object.assign(fresh().studio, obj.studio);
+    state.typing = Object.assign(fresh().typing, obj.typing);
+    state.typing.cfg = Object.assign(fresh().typing.cfg, obj.typing?.cfg);
+    save();
+    return true;
+  }
 
   /* ---------------- answers & spaced repetition ---------------- */
 
@@ -335,10 +362,11 @@ RU.store = (() => {
     return { length, production, weights, pace: p.pace, best: p.best, weakest: p.weakest };
   }
 
-  return {
+  const api = {
     get state() { return state; },
-    MODS, save, reset, recordAnswer, strength, dueKeys, addXp,
+    MODS, save, reset, exportCode, previewCode, importCode, importState, recordAnswer, strength, dueKeys, addXp,
     lessonStatus, finishLesson, unlockThrough, lessonMastery, lessonIndex, itemKeys,
     profile, showTranslit, typingReady, typingWeak, recordTyping, troubleLetters, recommendations, sessionPlan, nextLesson, alphabetDone
   };
+  return api;
 })();

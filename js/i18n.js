@@ -159,6 +159,16 @@ RU.i18n = {
     tl_auto: "Automatic (fades as you improve)", tl_on: "Always show", tl_off: "Never show",
     clipsOk: "Natural voice clips for lessons; your device voice reads anything else", voiceLabel: "Russian voice", voiceAuto: "Automatic", speechRate: "Speech speed", autoplay: "Play audio automatically", yourName: "Your name",
     export: "Export progress", import: "Import progress", importError: "This file isn't a valid progress backup.", retakePlacement: "Retake the placement test", reset: "Reset everything", resetConfirm: "Delete all progress? This can't be undone.",
+    scEyebrow: "Save code", scTitle: "Your save code",
+    scHelp: "Your whole progress as one number. Keep it anywhere outside the browser (notes app, a message to yourself): clearing the browser's data can't touch it. Paste it on any device to continue where you stopped. It updates as you learn.",
+    scCopy: "Copy code", scCopyLink: "Copy restore link", scRestoreOpen: "Restore from a code", scCopied: "Copied.", scSelected: "Select the code above and copy it.",
+    scNotIncluded: "The code carries lessons, scores, memory strength, letters, XP, streak and settings. Your name, notebook, writing-studio text and typing history are not in it: use “Export progress” for those.",
+    scPm: "Also keep the code in the browser's password manager", scPmHelp: "(Chrome and the Android app: survives clearing site data, may show a “save password” prompt)",
+    scNoPmSupport: "This browser has no password-manager backup. Keep the code somewhere safe instead.", scPmSaved: "Saved in the password manager.", scPmFail: "The browser did not save it. The code above still works.",
+    scRestoreTitle: "Restore your progress", scPaste: "Paste your save code", scRestoreBtn: "Restore progress", scFromPm: "Look in password manager",
+    scValid: "Valid code.", scBadFormat: "That doesn't look like a save code.", scBadCheck: "The code has a typo: one of the characters is wrong. Check it and try again.",
+    scNoPm: "Nothing found in the password manager.", scReplaceWarn: "This replaces the lessons, scores, XP and settings on this device. Your name, notebook and writing text stay.",
+    scSummary: "{d} of {n} lessons done · {xp} XP · {s}-day streak", scFound: "We found saved progress.", scHave: "Already have a save code? Restore it",
     voiceOk: "Russian voice ready", recOk: "speech checking available", noRecognitionShort: "speech checking unavailable in this browser"
   },
 
@@ -319,6 +329,16 @@ RU.i18n = {
     tl_auto: "Automática (some conforme você melhora)", tl_on: "Sempre mostrar", tl_off: "Nunca mostrar",
     clipsOk: "Áudios de voz natural nas lições; a voz do aparelho lê o resto", voiceLabel: "Voz em russo", voiceAuto: "Automática", speechRate: "Velocidade da voz", autoplay: "Tocar o áudio automaticamente", yourName: "Seu nome",
     export: "Exportar progresso", import: "Importar progresso", importError: "Este arquivo não é um backup de progresso válido.", retakePlacement: "Refazer o teste de nivelamento", reset: "Apagar tudo", resetConfirm: "Apagar todo o progresso? Não dá para desfazer.",
+    scEyebrow: "Código de save", scTitle: "Seu código de save",
+    scHelp: "Todo o seu progresso em um número só. Guarde fora do navegador (bloco de notas, mensagem para você mesmo): limpar os dados do navegador não afeta o código. Cole em qualquer aparelho para continuar de onde parou. Ele se atualiza conforme você estuda.",
+    scCopy: "Copiar código", scCopyLink: "Copiar link de restauração", scRestoreOpen: "Restaurar de um código", scCopied: "Copiado.", scSelected: "Selecione o código acima e copie.",
+    scNotIncluded: "O código leva lições, notas, força da memória, letras, XP, sequência e configurações. Seu nome, caderno, texto do estúdio de escrita e histórico de digitação não estão nele: use “Exportar progresso” para isso.",
+    scPm: "Guardar também o código no gerenciador de senhas do navegador", scPmHelp: "(Chrome e app Android: sobrevive à limpeza de dados do site, pode mostrar um aviso de “salvar senha”)",
+    scNoPmSupport: "Este navegador não tem backup no gerenciador de senhas. Guarde o código em um lugar seguro.", scPmSaved: "Salvo no gerenciador de senhas.", scPmFail: "O navegador não salvou. O código acima continua valendo.",
+    scRestoreTitle: "Restaurar seu progresso", scPaste: "Cole seu código de save", scRestoreBtn: "Restaurar progresso", scFromPm: "Procurar no gerenciador de senhas",
+    scValid: "Código válido.", scBadFormat: "Isso não parece um código de save.", scBadCheck: "O código tem um erro de digitação: algum caractere está errado. Confira e tente de novo.",
+    scNoPm: "Nada encontrado no gerenciador de senhas.", scReplaceWarn: "Isso substitui lições, notas, XP e configurações deste aparelho. Seu nome, caderno e texto de escrita permanecem.",
+    scSummary: "{d} de {n} lições feitas · {xp} XP · {s} dias seguidos", scFound: "Encontramos um progresso salvo.", scHave: "Já tem um código de save? Restaure aqui",
     voiceOk: "Voz em russo pronta", recOk: "avaliação de fala disponível", noRecognitionShort: "avaliação de fala indisponível neste navegador"
   }
 };

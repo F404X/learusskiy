@@ -910,3 +910,10 @@ body.is-welcome { padding-bottom: 0; }
 .profile-radar__attribute text { font: 600 12px var(--sans); fill: var(--text); }
 .profile-radar__attribute .profile-radar__value { fill: var(--radar-color); font: 700 14px var(--display); }
 .profile-radar figcaption { text-align: center; margin-top: 0; }
+
+/* Save code */
+.savecode__code { display: block; margin: .8rem 0; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--art); font: 600 .95rem/1.7 var(--mono); letter-spacing: .04em; word-break: break-all; user-select: all; }
+.savecode__input { width: 100%; font-family: var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.sc-preview { min-height: 1.6rem; margin: .6rem 0; }
+.sc-error { color: var(--bad); }
+.restore-offer { margin-block: 1rem; }

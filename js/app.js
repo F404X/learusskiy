@@ -36,7 +36,7 @@
 
   /* ---------------- router ---------------- */
   const routes = [
-    [/^\/?$/, home], [/^\/welcome$/, welcome], [/^\/path$/, path],
+    [/^\/?$/, home], [/^\/welcome$/, welcome], [/^\/restore(?:\/([\w-]+))?$/, restore], [/^\/path$/, path],
     [/^\/lesson\/([\w-]+)$/, learn], [/^\/lesson\/([\w-]+)\/practice$/, practice],
     [/^\/testout\/([\w-]+)$/, testOut], [/^\/placement$/, placement],
     [/^\/alphabet$/, alphabet], [/^\/alphabet\/flash$/, flashcards], [/^\/alphabet\/trace$/, tracePage],
@@ -47,7 +47,7 @@
     cleanup?.(); cleanup = null;
     RU.speech.stop?.();
     const hash = decodeURIComponent(location.hash.replace(/^#/, "")) || "/";
-    if (!S.state.onboarded && hash !== "/welcome" && hash !== "/placement") { location.hash = "#/welcome"; return; }
+    if (!S.state.onboarded && !/^\/(welcome|placement|restore)(\/|$)/.test(hash)) { location.hash = "#/welcome"; return; }
     for (const [re, view] of routes) {
       const m = hash.match(re);
       if (m) {
@@ -97,6 +97,8 @@
         <p class="eyebrow"><span class="marker"></span>${t("heroEyebrow")}</p>
         <h1>${t("heroTitleA")} <span>А</span> ${t("heroTitleB")} <span>Я</span></h1>
         <p class="hero__summary">${t("heroSummary")}</p>
+        ${RU.backup.offer ? `<div class="card pad restore-offer"><b>${t("scFound")}</b> <span class="muted small">${restoreSummary(RU.backup.offer.summary)}</span><div class="row"><a class="button button--primary" href="#/restore/${RU.backup.offer.code.replace(/[^\w-]/g, "")}">${t("scRestoreBtn")}</a></div></div>` : ""}
+        <p class="small"><a href="#/restore">${t("scHave")}</a></p>
         <div class="hero__chips"><span>${W.icon("alphabet")} ${t("chipAlphabet")}</span><span>${W.icon("speak")} ${t("chipSpeak")}</span><span>${W.icon("write")} ${t("chipWrite")}</span><span>${W.icon("spark")} ${t("chipAdaptive")}</span></div>
       </div>
       <div class="wizard card" aria-live="polite"></div>
@@ -160,6 +162,47 @@
       location.hash = level === "test" ? "#/placement" : "#/";
     }
     draw();
+  }
+
+  function restoreSummary(s) {
+    return t("scSummary").replace("{d}", s.lessonsDone).replace("{n}", s.lessonsTotal).replace("{xp}", s.xp).replace("{s}", s.streak);
+  }
+
+  function restore(arg) {
+    html(`<section class="shell narrow">
+      <p class="eyebrow"><span class="marker"></span>${t("scEyebrow")}</p>
+      <h1 class="page-title">${t("scRestoreTitle")}</h1>
+      <div class="card pad">
+        <label>${t("scPaste")}<input class="text-input savecode__input" id="sc-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="RU1-XXXXX-XXXXX-…" value="${U.esc(arg || "")}"></label>
+        <div class="sc-preview" id="sc-preview" aria-live="polite"></div>
+        <div class="row">
+          <button class="button button--primary" id="sc-go" disabled>${t("scRestoreBtn")}</button>
+          ${RU.backup.supported() ? `<button class="button" id="sc-pm">${t("scFromPm")}</button>` : ""}
+          <a class="button" href="#/${S.state.onboarded ? "progress" : "welcome"}">${t("back")}</a>
+        </div>
+        ${S.state.onboarded ? `<p class="muted small">${t("scReplaceWarn")}</p>` : ""}
+      </div>
+    </section>`);
+    const input = app.querySelector("#sc-input"), prev = app.querySelector("#sc-preview"), go = app.querySelector("#sc-go");
+    function check() {
+      const v = input.value.trim();
+      go.disabled = true; prev.textContent = "";
+      if (!v) return;
+      const r = S.previewCode(v);
+      if (r.ok) { prev.innerHTML = `<p><b>${t("scValid")}</b> ${restoreSummary(r.summary)}</p>`; go.disabled = false; }
+      else prev.innerHTML = `<p class="sc-error">${t(r.error === "check" ? "scBadCheck" : "scBadFormat")}</p>`;
+    }
+    input.addEventListener("input", check);
+    go.addEventListener("click", () => {
+      const r = S.importCode(input.value);
+      if (!r.ok) return check();
+      S.state.onboarded = true; S.save();
+      RU.backup.clearOffer();
+      paintChrome();
+      location.hash = "#/";
+    });
+    app.querySelector("#sc-pm")?.addEventListener("click", () => RU.backup.recover(false).then(code => { if (code) { input.value = code; check(); } else prev.innerHTML = `<p class="sc-error">${t("scNoPm")}</p>`; }));
+    check();
   }
 
   function placeThrough(id) {
@@ -1183,6 +1226,20 @@
           return `<li><span>${u.level} · ${loc(u.name)}</span><div class="meter"><span style="width:${dn / ls.length * 100}%"></span></div><b>${dn}/${ls.length}</b></li>`;
         }).join("")}</ul>
       </section>
+      <section class="card pad savecode">
+        <p class="eyebrow">${t("scEyebrow")}</p>
+        <h2 class="h3">${t("scTitle")}</h2>
+        <p class="muted small">${t("scHelp")}</p>
+        <output class="savecode__code" id="sc-code">${S.exportCode()}</output>
+        <div class="row">
+          <button class="button" data-act="sc-copy">${t("scCopy")}</button>
+          <button class="button" data-act="sc-link">${t("scCopyLink")}</button>
+          <a class="button" href="#/restore">${t("scRestoreOpen")}</a>
+        </div>
+        <p class="muted small status-line" id="sc-status" role="status"></p>
+        ${RU.backup.supported() ? `<label><input type="checkbox" data-set="pwBackup" ${st.settings.pwBackup ? "checked" : ""}> ${t("scPm")} <small class="muted">${t("scPmHelp")}</small></label>` : `<p class="muted small">${t("scNoPmSupport")}</p>`}
+        <p class="muted small">${t("scNotIncluded")}</p>
+      </section>
       <section class="card pad settings">
         <p class="eyebrow">${t("settings")}</p>
         <label>${t("translitLabel")}<select data-set="translit">${["auto", "on", "off"].map(v => `<option value="${v}" ${st.settings.translit === v ? "selected" : ""}>${t("tl_" + v)}</option>`).join("")}</select></label>
@@ -1208,6 +1265,7 @@
         if (k === "goal") st.goal = +v; else if (k === "name") st.name = String(v).trim(); else st.settings[k] = k === "rate" ? +v : v;
         S.save();
         if (k === "voice") RU.speech.refreshVoice();
+        if (k === "pwBackup" && v) RU.backup.store(true).then(ok => { const el = app.querySelector("#sc-status"); if (el) el.textContent = t(ok ? "scPmSaved" : "scPmFail"); });
       }
       if (e.target.dataset.act === "import") {
         const f = e.target.files[0]; if (!f) return;
@@ -1220,6 +1278,15 @@
     app.addEventListener("click", e => {
       const act = e.target.closest("button")?.dataset.act;
       if (act === "reset" && confirm(t("resetConfirm"))) { S.reset(); location.hash = "#/welcome"; }
+      if (act === "sc-copy" || act === "sc-link") {
+        const code = S.exportCode();
+        const text = act === "sc-copy" ? code : `${location.origin}${location.pathname}#/restore/${code}`;
+        const done = () => { app.querySelector("#sc-status").textContent = t("scCopied"); };
+        (navigator.clipboard?.writeText(text) || Promise.reject()).then(done, () => {
+          const r = document.createRange(); r.selectNodeContents(app.querySelector("#sc-code")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+          app.querySelector("#sc-status").textContent = t("scSelected");
+        });
+      }
       if (act === "export") {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([JSON.stringify(st, null, 1)], { type: "application/json" }));
@@ -1239,5 +1306,7 @@
   document.getElementById("year").textContent = new Date().getFullYear();
   paintChrome();
   RU.speech.onVoices(() => { if (/^#\/(speak|progress)/.test(location.hash)) route(); });
+  addEventListener("ru-backup-offer", () => { if (location.hash.startsWith("#/welcome")) route(); });
+  RU.backup.lookForSaved();
   route();
 })();

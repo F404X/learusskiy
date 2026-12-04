@@ -14,6 +14,12 @@ Open `index.html` through any static server (for example `python3 -m http.server
 
 Progress is saved in `localStorage`, and you can export or import it from the Progress page.
 
+## Save code
+
+The Progress page shows a short **save code** (`RU1-XXXXX-…`, about 65 characters after the first lessons, ~110 for a long course): the learner profile packed into one integer written in base 32 with a 2-character check value. The "finished lessons" flags are a subset sum over a superincreasing sequence (each weight is larger than the sum of all previous ones, so no weight is a sum of others and every total decodes to exactly one subset). Everything else is quantised and packed in mixed radix. It restores lessons, scores, memory strength, letters, XP, streak and settings; free text and typing history stay in the JSON export. Only ever **append** lessons to `RU.lessons`, or old codes would point at the wrong lessons. Restore at `#/restore` or through the "restore link".
+
+**Automatic backup outside the browser's storage:** clearing site data wipes localStorage, IndexedDB and caches together, so none can hold a surviving copy. The opt-in option stores the code in the browser's password manager (Credential Management API, Chromium/Android app only; untested on real devices). On a fresh install the app looks for it silently and only *offers* to restore. The app also asks the browser for persistent storage to avoid eviction.
+
 ## Natural voice clips (optional)
 
 By default the site speaks with the voice installed on the learner's device, which can sound poor
@@ -41,6 +47,7 @@ The Writing studio is fully static: no server, no external service, and the text
 
 ```
 node tools/test-writing.js      # studio: no automatic approval, self-review, saved progress kept, future hint, no external AI left
+node tools/test-savecode.js     # save code: round trip, typo detection, superincreasing sequence
 node tools/test-content.js      # drills: equivalent alternatives, Portuguese prompts
 python tools/check-vowels.py    # objective checks of the sustained vowel clips (not a proof of naturalness)
 ```
