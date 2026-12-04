@@ -22,10 +22,18 @@ OUT = ROOT / "audio"
 
 def clip_name(text: str) -> str:
     # Vowel letters were regenerated: a new file name beats browsers' cached old clip. (Long versions: tools/make-long-vowels.py)
-    salt = "|v6" if text.lower() in VOWELS else ""
+    salt = "|v7" if text.lower() in VOWELS else ""
     return hashlib.sha1((text + salt).encode("utf-8")).hexdigest()[:12] + ".mp3"
 
-VOWELS = set("аеёиоуыэюя")  # the normal clips of these were regenerated: see the salt in clip_name
+# A bare vowel letter is read too short (and "о" like "а"): stress it explicitly and slow it down.
+# У is the exception: "ууу" sounded best to a native speaker.
+VOWELS = set("аеёиоуыэюя")
+def spoken(text: str) -> str:
+    if text.lower() == "у":
+        return "ууу"
+    return text + "́" if text.lower() in VOWELS else text
+def rate_for(text: str, rate: str) -> str:
+    return "-20%" if text.lower() in VOWELS else rate
 
 async def main(voice: str, rate: str, workers: int) -> int:
     try:
@@ -46,7 +54,7 @@ async def main(voice: str, rate: str, workers: int) -> int:
             for attempt in range(3):
                 try:
                     tmp = OUT / (clip_name(text) + ".part")
-                    await edge_tts.Communicate(text, voice, rate=rate).save(str(tmp))
+                    await edge_tts.Communicate(spoken(text), voice, rate=rate_for(text, rate)).save(str(tmp))
                     if tmp.stat().st_size < 500:
                         raise RuntimeError("empty audio")
                     tmp.rename(OUT / clip_name(text))
