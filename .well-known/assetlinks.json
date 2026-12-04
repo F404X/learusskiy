@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "net.f404x.learusskiy",
+    "sha256_cert_fingerprints": ["C4:F6:44:17:0C:63:6F:43:72:62:A4:FD:3B:74:7A:26:97:92:A0:20:FF:50:6F:EA:E8:9C:6F:43:66:17:D3:7F"]
+  }
+}]
