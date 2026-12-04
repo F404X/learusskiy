@@ -29,7 +29,7 @@ RU.store = (() => {
     items: {},             // key -> { ef, int, due, reps, lapses, ok, n }
     history: [],           // { t, id, score, ms, n }
     notebook: [],          // { id, text, t }
-    studio: { text: "", best: 0, done: false },
+    studio: { text: "", best: 0, done: false, sr: [false, false, false, false], selfReviewed: 0 },
     typing: {
       cfg: { mode: "time", amount: 30, src: "words", meaning: true, osk: null },
       best: {},            // "time-30-words" -> { wpm, acc, t }

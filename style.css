@@ -564,15 +564,9 @@ select { padding: .45rem .6rem; border: 1px solid var(--line); border-radius: .3
 .checklist li.bad .icon { color: var(--bad); }
 .checklist li.bad { color: var(--muted); }
 .checklist li.hint { color: var(--muted); }
-.eval { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--line, rgba(128,128,128,.25)); }
-.eval__out { margin-top: .75rem; }
-.rubric { display: grid; gap: .75rem; margin-top: .5rem; }
-.rubric li { padding-left: .75rem; border-left: 3px solid var(--muted); }
-.rubric li.rubric__meets { border-color: var(--ok); }
-.rubric li.rubric__partial { border-color: var(--accent); }
-.rubric li.rubric__fails { border-color: var(--bad); }
-.rubric blockquote { margin: .35rem 0; padding: .25rem .6rem; background: rgba(128,128,128,.12); border-radius: 6px; }
-.note-pending { display: flex; gap: .5rem; align-items: flex-start; }
+.srlist { margin: .25rem 0 .75rem 1.1rem; list-style: disc; display: grid; gap: .2rem; }
+.srcheck { display: flex; gap: .5rem; align-items: flex-start; margin: .4rem 0; }
+.selfreview .row { margin-top: .75rem; }
 .issues { display: grid; gap: .4rem; margin-block: .5rem 1rem; }
 .issues li { display: flex; flex-direction: column; padding: .45rem .6rem; border-left: 2px solid var(--bad); background: var(--bg); border-radius: 0 .3rem .3rem 0; }
 .issues small { color: var(--bad); }
@@ -790,3 +784,5 @@ main > section.shell > .back-link:first-child { margin-top: 0; }
 @media (max-width: 860px) { .tt-view { --tt-lh: 2.3rem; font-size: 1.35rem; } .tt-live__main { font-size: 1.6rem; } }
 
 @media (max-width: 380px) { .nav a { font-size: .55rem; } }
+
+.selfreview [hidden]{display:none}

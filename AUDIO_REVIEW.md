@@ -1,9 +1,9 @@
 # Clips that need a human listener
 
-None of these were heard by a person while they were made: only measured. Please listen on a phone speaker and on headphones.
+None of these were heard by a person while they were made: only measured, and **measurements are not proof that a clip sounds natural**. Please listen on a phone speaker and on headphones.
 
 ## 1. The ten sustained vowels (`audio/long-vowels.json`, button "Held sound" on each vowel card)
-Stretched with PSOLA from a slowly spoken TTS vowel (about 0.9 s). Automated checks (`python tools/check-vowels.py`) found no clicks,
+Stretched with PSOLA from a slowly spoken TTS vowel (about 0.9 s). The automated checks (`python tools/check-vowels.py`) only compare each clip with the unstretched source: they found no added clicks,
 cuts or frozen sections, and the opening /j/ of я е ё ю is the same length as in the unstretched source (one /j/, not repeated).
 What the measurements cannot say: whether the held vowel sounds natural. The loudness envelope is more regular after stretching
 (buzz 0.8-0.9 against 0.7-0.8 in the source), so listen for a "machine" tone.
@@ -15,7 +15,7 @@ What the measurements cannot say: whether the held vowel sounds natural. The lou
 | я е ё ю: a short /j/ first, then one steady vowel, no second "y" | я, е, ё, ю |
 | е: the vowel after the /j/ drifts (F1 rises) more than in the others | е |
 
-The normal vowel clips (button "Name") are the short TTS ones with the silent tail trimmed; they were not changed otherwise.
+Both modes exist on every vowel card: **"Nome da letra"** plays the normal clip, **"Som sustentado"** plays the held one. The normal vowel clips are the short TTS ones with the silent tail trimmed; they were not changed otherwise.
 
 ## 2. пла́чу / плачу́ ("I cry" / "I pay")
 The TTS voice ignores stress marks, so these cannot be produced reliably. Two candidates were built (`python tools/make-homographs.py`, output in `audio/pending/`):

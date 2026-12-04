@@ -935,6 +935,7 @@
             <div class="editor__kbd" hidden></div>
           </div>
           <div class="report" aria-live="polite"></div>
+          ${selfReviewHtml(st)}
           <div class="readaloud card pad" hidden></div>
           <section class="notebook">
             <h2 class="h3">${t("notebook")} <small class="muted">(${st.notebook.length})</small></h2>
@@ -966,6 +967,7 @@
     ta.addEventListener("input", sync);
     ta.addEventListener("scroll", () => { gutter.scrollTop = ta.scrollTop; });
     sync();
+    bindSelfReview(app.querySelector(".selfreview"));
     app.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.ins) {
@@ -984,108 +986,71 @@
   }
   const CONNECTORS = ["и", "а", "но", "потому что", "поэтому", "сначала", "потом", "затем", "наконец", "кроме того", "например", "по-моему", "в целом", "хотя", "который", "чтобы", "если", "когда", "во-первых", "во-вторых"];
 
-  /* Format check only (lines, punctuation, characters). It never judges the Russian itself. */
-  const FUT_MARK = /(^|\s)(завтра|послезавтра|скоро|потом|затем|через\s+\S+|в\s+следующ\S+|на\s+следующ\S+|в\s+будущем|когда-нибудь)(\s|$)/;
-  function analyze(text) {
-    const lines = text.split("\n").map(x => x.trim()).filter(Boolean);
-    const lower = U.norm(text);
-    const words = lower.split(/\s+/).filter(Boolean);
-    const issues = [];
-    let clean = 0;
-    lines.forEach((line, i) => {
-      const probs = [];
-      const body = line.replace(/^[—–-]\s*/, "");
-      if (!U.isCyr(body)) probs.push(t("issNoCyr"));
-      else {
-        const mixed = body.split(/\s+/).filter(U.hasLatinInside);
-        if (mixed.length) probs.push(t("issLatin").replace("{w}", mixed.join(", ")));
-        const first = body.match(/[A-Za-zА-Яа-яЁё]/)?.[0];
-        if (first && first !== first.toUpperCase()) probs.push(t("issCapital"));
-        if (!/[.!?…»)]$/.test(body)) probs.push(t("issPunct"));
-        if (body.split(/\s+/).length < 3) probs.push(t("issShort"));
-        if (/[^,]\s(что|который|которая|которое|которые|которую|потому что|чтобы|хотя)\s/i.test(U.plain(body).replace(/^\S+\s/, "x ")) && !/,\s(что|котор|потому|чтобы|хотя)/i.test(U.plain(body)) && !/^(что|потому)/i.test(U.plain(body)))
-          probs.push(t("issComma"));
-      }
-      if (!probs.length) clean++;
-      else issues.push({ i: i + 1, line, probs });
-    });
-    return { lines, nLines: lines.length, clean, issues, words: words.length, ...tenseHints(lines) };
-  }
-
-  /* Hints only (shown, never graded). Future = "буду …" or a perfective present with a future time word:
-     "Завтра я прочитаю книгу." */
-  const stopPast = new Set(["школа", "мало", "дела", "стола", "тепло", "весело", "светло", "пола", "сила", "мыло", "мило", "села", "была"]);
-  function tenseHints(lines) {
-    const hint = { past: false, future: false, present: false };
-    for (const line of lines) {
-      const l = U.norm(line), ws = l.split(/\s+/).filter(Boolean);
-      if (ws.some(w => /^(был|была|было|были)$/.test(w) || (/[аеиоуыя]л(а|о|и)?(сь|ся)?$/.test(w) && w.length > 3 && !stopPast.has(w)))) hint.past = true;
-      if (ws.some(w => /^буд(у|ешь|ет|ем|ете|ут)$/.test(w)) || (FUT_MARK.test(l) && ws.some(w => w.length > 3 && /(у|ю|ешь|ет|ем|ете|ют|ут|ишь|ит|им|ите|ят|ат|усь|юсь)$/.test(w)))) hint.future = true;
-      if (/(^|\s)(я|мы|ты|он|она|они|вы)\s+(не\s+)?\S+(ю|у|ешь|ет|ем|ете|ют|ишь|ит|им|ите|ят|ат|юсь|усь|ется|ются|ится|ятся)(\s|$)/.test(l) && !FUT_MARK.test(l)) hint.present = true;
-    }
-    return hint;
-  }
-  RU._test = { tenseHints, analyzeText: analyze };
-
+  /* Format check only: it never judges the Russian and never completes anything. */
+  const ISSUE_KEY = { noCyr: "issNoCyr", latin: "issLatin", capital: "issCapital", punct: "issPunct", short: "issShort", comma: "issComma" };
   function report(text) {
-    const r = analyze(text);
+    const r = RU.writing.analyze(text);
     const box = app.querySelector(".report");
-    const st = S.state;
-    const formatOk = r.nLines >= 15;
     const check = (ok, label) => `<li class="${ok ? "ok" : "bad"}">${W.icon(ok ? "check" : "x")} ${label}</li>`;
     const hint = (ok, label) => `<li class="${ok ? "ok" : "hint"}">${W.icon(ok ? "check" : "spark")} ${label}</li>`;
+    const why = x => x.codes.map(c => t(ISSUE_KEY[c.code]).replace("{w}", c.w || "")).join(" · ");
     box.innerHTML = `<div class="card pad">
       <p class="eyebrow">${t("formatCheck")}</p>
       <p class="muted small">${r.words} ${t("wordsCount")} · ${r.nLines} ${t("lines")}</p>
       <ul class="checklist">
-        ${check(formatOk, t("chk15").replace("{n}", r.nLines))}
+        ${check(r.nLines >= 15, t("chk15").replace("{n}", r.nLines))}
         ${check(r.issues.length === 0, t("chkClean").replace("{n}", r.clean).replace("{t}", r.nLines))}
       </ul>
       <p class="eyebrow">${t("hintsTitle")}</p>
-      <ul class="checklist">${hint(r.present, t("chkPresent"))}${hint(r.past, t("chkPast"))}${hint(r.future, t("chkFuture"))}</ul>
-      ${r.issues.length ? `<p class="eyebrow">${t("lineNotes")}</p><ul class="issues">${r.issues.slice(0, 15).map(x => `<li><b>${x.i}.</b> <span class="ru">${U.esc(x.line)}</span><small>${x.probs.map(U.esc).join(" · ")}</small></li>`).join("")}</ul>` : ""}
-      <div class="eval"><p class="eyebrow">${t("evalTitle")}</p>
-        <p class="muted small">${t("evalNote")}</p>
-        <div class="row"><button class="button button--small button--primary" data-eval>${t("evalBtn")}</button></div>
-        <div class="eval__out" aria-live="polite"></div></div>
+      <ul class="checklist">${hint(r.hints.present, t("chkPresent"))}${hint(r.hints.past, t("chkPast"))}${hint(r.hints.future, t("chkFuture"))}</ul>
+      ${r.issues.length ? `<p class="eyebrow">${t("lineNotes")}</p><ul class="issues">${r.issues.slice(0, 15).map(x => `<li><b>${x.i}.</b> <span class="ru">${U.esc(x.line)}</span><small>${U.esc(why(x))}</small></li>`).join("")}</ul>` : ""}
       <p class="muted small">${t("studioDisclaimer")}</p>
     </div>`;
-    st.studio.best = st.studio.best || 0;
-    S.save();
-    const out = box.querySelector(".eval__out"), btn = box.querySelector("[data-eval]");
-    btn.onclick = async () => {
-      if (!formatOk) { out.innerHTML = `<p class="muted">${t("evalNeedLines")}</p>`; return; }
-      if (!localStorage.getItem("evalConsent") && !confirm(t("evalConsent"))) return;
-      try { localStorage.setItem("evalConsent", "1"); } catch (e) {}
-      btn.disabled = true; out.innerHTML = `<p class="muted">${t("evalBusy")}</p>`;
-      let verdict = null;
-      try {
-        const res = await fetch("/api/evaluate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
-        const body = await res.json();
-        if (res.ok && body.status === "ok") verdict = body;
-        else if (res.status === 429) { btn.disabled = false; out.innerHTML = `<p class="note-pending">${W.icon("spark")} ${t("evalLimit")}</p>`; return; }
-      } catch (e) { /* offline or no server: the evaluation stays pending */ }
-      btn.disabled = false;
-      if (!verdict) { out.innerHTML = `<p class="note-pending">${W.icon("spark")} ${t("evalPending")}</p>`; return; }
-      showVerdict(out, verdict, formatOk);
-    };
     box.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function showVerdict(out, v, formatOk) {
-    const done = v.pass && formatOk;
-    const st = S.state, lang = L();
-    out.innerHTML = `<h2 class="h3">${done ? t("studioPass") : t("studioKeep")}</h2>
-      <ul class="rubric">${Object.entries(v.criteria).map(([k, c]) => `<li class="rubric__${c.level}">
-        <b>${t("crit_" + k)}</b> <span class="muted">${t("lvl_" + c.level)}</span>
-        ${c.level === "meets" ? "" : `<blockquote class="ru">${U.esc(c.quote)}</blockquote>
-          <p>${U.esc(c["problem_" + lang] || c.problem_en)}</p><p><b>${t("evalSuggest")}</b> ${U.esc(c["suggestion_" + lang] || c.suggestion_en)}</p>`}</li>`).join("")}</ul>`;
-    S.recordAnswer({ mod: "write", correct: done, ms: 60000, weight: 1 });
-    if (done && !st.studio.done) {
-      st.studio.done = true; st.studio.verified = true; S.addXp(150); W.confetti();
-      S.state.lessons.textcraft = Object.assign(S.state.lessons.textcraft || { attempts: 0 }, { done: true, best: 1, at: Date.now() });
-    }
-    S.save();
+  /* Roadmap questions + explicit self-assessment. Saved locally; no score, no certificate. */
+  function selfReviewHtml(st) {
+    const li = q => `<li>${U.esc(q)}</li>`;
+    const part = (title, qs) => `<h3 class="h4">${t(title)}</h3><ul class="srlist">${t(qs).map(li).join("")}</ul>`;
+    const boxes = t("srCheck").map((q, i) => `<label class="srcheck"><input type="checkbox" data-sr="${i}" ${st.studio.sr[i] ? "checked" : ""}> ${U.esc(q)}</label>`).join("");
+    return `<section class="card pad selfreview">
+      <p class="eyebrow">${t("roadmapTitle")}</p>
+      ${part("srIntroPart", "srIntroQs")}${part("srDevPart", "srDevQs")}${part("srConclPart", "srConclQs")}
+      <p class="eyebrow">${t("srTitle")}</p><p class="muted small">${t("srIntro")}</p>
+      ${boxes}
+      <div class="row"><button class="button button--small" data-act="selfdone" ${st.studio.sr.every(Boolean) ? "" : "disabled"}>${t("srDone")}</button>
+        <button class="button button--small" data-act="selfundo" ${st.studio.selfReviewed ? "" : "hidden"}>${t("srUndo")}</button></div>
+      <p class="muted small sr__msg" aria-live="polite">${st.studio.selfReviewed ? t("srMarked").replace("{d}", U.fmtDate(st.studio.selfReviewed, L())) : t("srNeedAll")}</p>
+    </section>`;
+  }
+  function bindSelfReview(root) {
+    const st = S.state, msg = () => root.querySelector(".sr__msg"), btn = () => root.querySelector('[data-act="selfdone"]');
+    root.addEventListener("change", e => {
+      const c = e.target.closest("[data-sr]"); if (!c) return;
+      st.studio.sr[+c.dataset.sr] = c.checked;
+      btn().disabled = !st.studio.sr.every(Boolean);
+      S.save();
+    });
+    root.addEventListener("click", e => {
+      const b = e.target.closest("[data-act]"); if (!b) return;
+      if (b.dataset.act === "selfdone") {
+        st.studio = RU.writing.markSelfReviewed(st.studio);
+        if (st.studio.selfReviewed) {
+          // marks the exercise as finished by the student's own say-so; it never touches studio.done (the old certificate)
+          S.state.lessons.textcraft = Object.assign(S.state.lessons.textcraft || { attempts: 0 }, { done: true, best: 0, self: true, at: Date.now() });
+          msg().textContent = t("srMarked").replace("{d}", U.fmtDate(st.studio.selfReviewed, L()));
+          root.querySelector('[data-act="selfundo"]').hidden = false;
+        }
+      }
+      if (b.dataset.act === "selfundo") {
+        st.studio = RU.writing.undoSelfReview(st.studio);
+        if (S.state.lessons.textcraft?.self && !st.studio.done) delete S.state.lessons.textcraft;
+        msg().textContent = t("srNeedAll");
+        b.hidden = true;
+      }
+      S.save();
+    });
   }
 
   function readAloud(text) {
