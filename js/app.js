@@ -889,9 +889,10 @@
       const chars = [...w.normalize("NFD")];
       // Rebuild letters, remembering which vowel carries the stress mark.
       const letters = [];
-      chars.forEach(c => { if (c === "́") letters[letters.length - 1].stressed = true; else letters.push({ c, stressed: false }); });
+      // NFD splits й (и + breve) and ё (е + diaeresis): glue those marks back onto their letter, only U+0301 is the stress.
+      chars.forEach(c => { if (c === "́") letters[letters.length - 1].stressed = true; else if (/\p{M}/u.test(c)) letters[letters.length - 1].c += c; else letters.push({ c, stressed: false }); });
       host.innerHTML = `<p class="muted small">${t("stressGameHint")} · ${i + 1}/${words.length}</p>
-        <div class="stress-word">${letters.map((l, j) => /[аеёиоуыэюя]/i.test(l.c) ? `<button class="stress-v" data-j="${j}">${l.c.normalize("NFC")}</button>` : `<span>${l.c}</span>`).join("")}</div>
+        <div class="stress-word">${letters.map((l, j) => /[аеёиоуыэюя]/i.test(l.c.normalize("NFC")) ? `<button class="stress-v" data-j="${j}">${l.c.normalize("NFC")}</button>` : `<span>${l.c}</span>`).join("")}</div>
         <p class="muted">${U.esc(mean(words[i]))} ${X.audioOk() ? W.audioBtn(w) : ""}</p>`;
       host.querySelectorAll(".stress-v").forEach(b => b.onclick = () => {
         const good = letters[+b.dataset.j].stressed;
