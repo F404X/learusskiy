@@ -389,7 +389,7 @@
         ${tip ? `<p class="lcard__tip">${W.icon("bulb")}<span>${U.esc(tip[L()])}</span></p>` : ""}
         <p class="lcard__ex"><span class="ru">${U.letterInWordHtml(x.ex[0], x.low)}</span> · ${U.esc(mean(x.ex))}</p>
         <p class="lcard__legend">${t("exLegend")}</p>
-        <div class="row">${W.audioBtn(x.name, t("name"))} ${W.audioBtn(x.ex[0], t("example"))} ${W.slowBtn(x.ex[0])}
+        <div class="row">${W.audioBtn(x.name, t("name"), "", true)} ${W.audioBtn(x.ex[0], t("example"))} ${W.slowBtn(x.ex[0])}
           <button class="button button--small" data-trace="${x.up}">${W.icon("pen")} ${t("trace")}</button></div>
       </div>
     </article>`;
@@ -645,7 +645,7 @@
     dlg.addEventListener("close", () => dlg.remove());
     document.body.appendChild(dlg);
     dlg.showModal();
-    if (X.audioOk()) RU.speech.say(x.name);
+    if (X.audioOk()) RU.speech.say(x.name, { long: true });
   }
 
   function flashcards() {
@@ -984,6 +984,8 @@
   }
   const CONNECTORS = ["и", "а", "но", "потому что", "поэтому", "сначала", "потом", "затем", "наконец", "кроме того", "например", "по-моему", "в целом", "хотя", "который", "чтобы", "если", "когда", "во-первых", "во-вторых"];
 
+  /* Format check only (lines, punctuation, characters). It never judges the Russian itself. */
+  const FUT_MARK = /(^|\s)(завтра|послезавтра|скоро|потом|затем|через\s+\S+|в\s+следующ\S+|на\s+следующ\S+|в\s+будущем|когда-нибудь)(\s|$)/;
   function analyze(text) {
     const lines = text.split("\n").map(x => x.trim()).filter(Boolean);
     const lower = U.norm(text);
@@ -1007,55 +1009,82 @@
       if (!probs.length) clean++;
       else issues.push({ i: i + 1, line, probs });
     });
-    const stop = new Set(["школа", "мало", "дела", "стола", "тепло", "весело", "светло", "пола", "сила", "мыло", "мило", "села", "была"]);
-    const past = words.some(w => /^(был|была|было|были)$/.test(w) || (/[аеиоуыя]л(а|о|и)?(сь|ся)?$/.test(w) && w.length > 3 && !stop.has(w)));
-    const future = words.some(w => /^буд(у|ешь|ет|ем|ете|ут)$/.test(w));
-    const present = /(^|\s)(я|мы|ты|он|она|они|вы)\s+(не\s+)?\S+(ю|у|ешь|ет|ем|ете|ют|ишь|ит|им|ите|ят|ат|юсь|усь|ется|ются|ится|ятся)(\s|$)/.test(lower);
-    const usedConn = CONNECTORS.filter(c => new RegExp(`(^|\\s)${c}(\\s|$)`).test(lower));
-    const preps = ["в", "на", "с", "у", "из", "для", "без", "о", "к", "по", "после", "до", "под", "над"].filter(p => words.includes(p));
-    const starts = {};
-    lines.forEach(x => { const w = U.norm(x).split(" ")[0]; if (w) starts[w] = (starts[w] || 0) + 1; });
-    const repeated = Object.entries(starts).filter(([, n]) => n >= 4).map(([w]) => w);
-    const nLines = lines.length;
-    const score = Math.round(
-      Math.min(nLines, 15) / 15 * 40 +
-      (nLines ? clean / nLines : 0) * 25 +
-      ((past ? 1 : 0) + (future ? 1 : 0) + (present ? 1 : 0)) / 3 * 15 +
-      Math.min(usedConn.length, 5) / 5 * 10 +
-      Math.min(preps.length, 4) / 4 * 10 - repeated.length * 3);
-    return { lines, nLines, clean, issues, past, future, present, usedConn, preps, repeated, score: U.clamp(score, 0, 100), words: words.length };
+    return { lines, nLines: lines.length, clean, issues, words: words.length, ...tenseHints(lines) };
   }
+
+  /* Hints only (shown, never graded). Future = "буду …" or a perfective present with a future time word:
+     "Завтра я прочитаю книгу." */
+  const stopPast = new Set(["школа", "мало", "дела", "стола", "тепло", "весело", "светло", "пола", "сила", "мыло", "мило", "села", "была"]);
+  function tenseHints(lines) {
+    const hint = { past: false, future: false, present: false };
+    for (const line of lines) {
+      const l = U.norm(line), ws = l.split(/\s+/).filter(Boolean);
+      if (ws.some(w => /^(был|была|было|были)$/.test(w) || (/[аеиоуыя]л(а|о|и)?(сь|ся)?$/.test(w) && w.length > 3 && !stopPast.has(w)))) hint.past = true;
+      if (ws.some(w => /^буд(у|ешь|ет|ем|ете|ут)$/.test(w)) || (FUT_MARK.test(l) && ws.some(w => w.length > 3 && /(у|ю|ешь|ет|ем|ете|ют|ут|ишь|ит|им|ите|ят|ат|усь|юсь)$/.test(w)))) hint.future = true;
+      if (/(^|\s)(я|мы|ты|он|она|они|вы)\s+(не\s+)?\S+(ю|у|ешь|ет|ем|ете|ют|ишь|ит|им|ите|ят|ат|юсь|усь|ется|ются|ится|ятся)(\s|$)/.test(l) && !FUT_MARK.test(l)) hint.present = true;
+    }
+    return hint;
+  }
+  RU._test = { tenseHints, analyzeText: analyze };
 
   function report(text) {
     const r = analyze(text);
     const box = app.querySelector(".report");
     const st = S.state;
-    const done = r.nLines >= 15 && r.score >= 70;
+    const formatOk = r.nLines >= 15;
     const check = (ok, label) => `<li class="${ok ? "ok" : "bad"}">${W.icon(ok ? "check" : "x")} ${label}</li>`;
+    const hint = (ok, label) => `<li class="${ok ? "ok" : "hint"}">${W.icon(ok ? "check" : "spark")} ${label}</li>`;
     box.innerHTML = `<div class="card pad">
-      <div class="report__head"><div class="results__score results__score--sm" style="--p:${r.score}"><span>${r.score}</span></div>
-        <div><h2 class="h3">${done ? t("studioPass") : t("studioKeep")}</h2><p class="muted small">${r.words} ${t("wordsCount")} · ${r.nLines} ${t("lines")}</p></div></div>
+      <p class="eyebrow">${t("formatCheck")}</p>
+      <p class="muted small">${r.words} ${t("wordsCount")} · ${r.nLines} ${t("lines")}</p>
       <ul class="checklist">
-        ${check(r.nLines >= 15, t("chk15").replace("{n}", r.nLines))}
+        ${check(formatOk, t("chk15").replace("{n}", r.nLines))}
         ${check(r.issues.length === 0, t("chkClean").replace("{n}", r.clean).replace("{t}", r.nLines))}
-        ${check(r.present, t("chkPresent"))}
-        ${check(r.past, t("chkPast"))}
-        ${check(r.future, t("chkFuture"))}
-        ${check(r.usedConn.length >= 4, t("chkConn").replace("{n}", r.usedConn.length) + (r.usedConn.length ? ` <small class="muted">(${r.usedConn.join(", ")})</small>` : ""))}
-        ${check(r.preps.length >= 4, t("chkCases").replace("{n}", r.preps.length))}
-        ${check(!r.repeated.length, r.repeated.length ? t("chkRepeat").replace("{w}", r.repeated.join(", ")) : t("chkVariety"))}
       </ul>
+      <p class="eyebrow">${t("hintsTitle")}</p>
+      <ul class="checklist">${hint(r.present, t("chkPresent"))}${hint(r.past, t("chkPast"))}${hint(r.future, t("chkFuture"))}</ul>
       ${r.issues.length ? `<p class="eyebrow">${t("lineNotes")}</p><ul class="issues">${r.issues.slice(0, 15).map(x => `<li><b>${x.i}.</b> <span class="ru">${U.esc(x.line)}</span><small>${x.probs.map(U.esc).join(" · ")}</small></li>`).join("")}</ul>` : ""}
+      <div class="eval"><p class="eyebrow">${t("evalTitle")}</p>
+        <p class="muted small">${t("evalNote")}</p>
+        <div class="row"><button class="button button--small button--primary" data-eval>${t("evalBtn")}</button></div>
+        <div class="eval__out" aria-live="polite"></div></div>
       <p class="muted small">${t("studioDisclaimer")}</p>
     </div>`;
-    S.recordAnswer({ mod: "write", correct: r.score >= 70, ms: 60000, weight: 1 });
-    st.studio.best = Math.max(st.studio.best, r.score);
+    st.studio.best = st.studio.best || 0;
+    S.save();
+    const out = box.querySelector(".eval__out"), btn = box.querySelector("[data-eval]");
+    btn.onclick = async () => {
+      if (!formatOk) { out.innerHTML = `<p class="muted">${t("evalNeedLines")}</p>`; return; }
+      if (!localStorage.getItem("evalConsent") && !confirm(t("evalConsent"))) return;
+      try { localStorage.setItem("evalConsent", "1"); } catch (e) {}
+      btn.disabled = true; out.innerHTML = `<p class="muted">${t("evalBusy")}</p>`;
+      let verdict = null;
+      try {
+        const res = await fetch("/api/evaluate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
+        const body = await res.json();
+        if (res.ok && body.status === "ok") verdict = body;
+      } catch (e) { /* offline or no server: the evaluation stays pending */ }
+      btn.disabled = false;
+      if (!verdict) { out.innerHTML = `<p class="note-pending">${W.icon("spark")} ${t("evalPending")}</p>`; return; }
+      showVerdict(out, verdict, formatOk);
+    };
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function showVerdict(out, v, formatOk) {
+    const done = v.pass && formatOk;
+    const st = S.state, lang = L();
+    out.innerHTML = `<h2 class="h3">${done ? t("studioPass") : t("studioKeep")}</h2>
+      <ul class="rubric">${Object.entries(v.criteria).map(([k, c]) => `<li class="rubric__${c.level}">
+        <b>${t("crit_" + k)}</b> <span class="muted">${t("lvl_" + c.level)}</span>
+        ${c.level === "meets" ? "" : `<blockquote class="ru">${U.esc(c.quote)}</blockquote>
+          <p>${U.esc(c["problem_" + lang] || c.problem_en)}</p><p><b>${t("evalSuggest")}</b> ${U.esc(c["suggestion_" + lang] || c.suggestion_en)}</p>`}</li>`).join("")}</ul>`;
+    S.recordAnswer({ mod: "write", correct: done, ms: 60000, weight: 1 });
     if (done && !st.studio.done) {
-      st.studio.done = true; S.addXp(150); W.confetti();
-      S.state.lessons.textcraft = Object.assign(S.state.lessons.textcraft || { attempts: 0 }, { done: true, best: r.score / 100, at: Date.now() });
+      st.studio.done = true; st.studio.verified = true; S.addXp(150); W.confetti();
+      S.state.lessons.textcraft = Object.assign(S.state.lessons.textcraft || { attempts: 0 }, { done: true, best: 1, at: Date.now() });
     }
     S.save();
-    box.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function readAloud(text) {

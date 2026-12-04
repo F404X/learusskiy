@@ -85,8 +85,9 @@ RU.ex = (() => {
   function genDrill(key, prod) {
     const it = item(key); const [q, a, wrong, hEn, hPt] = it.data;
     const hint = L() === "pt" ? hPt : hEn;
-    const full = q.replace("___", a);
-    const qHtml = U.stressHtml(q).replace("___", '<span class="gap">___</span>');
+    const full = q.replace(/\s*\([^)]*[A-Za-z]{3,}[^)]*\)\s*/g, " ").trim().replace("___", a);   // spoken text: no English clue
+    const shown = L() === "pt" && RU.promptPt?.[q] || q;
+    const qHtml = U.stressHtml(shown).replace("___", '<span class="gap">___</span>');
     const base = { key, answer: a, hint, full, meaning: hint };
     if (prod) return { ...base, type: "type", mod: "write", prompt: `<p class="ex__q">${t("fillGap")}</p><p class="ex__drill">${qHtml}</p><p class="ex__hint">${U.esc(hint)}</p>`, sayAfter: full };
     const opts = U.shuffle([a, ...wrong]);

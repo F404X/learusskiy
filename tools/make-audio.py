@@ -35,6 +35,16 @@ def spoken(text: str) -> str:
 def rate_for(text: str, rate: str) -> str:
     return "-20%" if text.lower() in VOWELS else rate
 
+def trim_tail(path: Path) -> None:
+    """The TTS service pads clips with ~1.4 s of silence (a lone vowel: 0.2 s of sound in a 1.9 s file).
+    Cut the trailing silence and keep 150 ms; the reverse trick never touches pauses inside a sentence."""
+    tmp = path.with_suffix(".trim.mp3")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-af",
+                    "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse",
+                    "-b:a", "48k", str(tmp)], check=True)
+    if tmp.stat().st_size > 500: tmp.replace(path)
+    else: tmp.unlink()
+
 async def main(voice: str, rate: str, workers: int) -> int:
     try:
         import edge_tts
@@ -58,6 +68,7 @@ async def main(voice: str, rate: str, workers: int) -> int:
                     if tmp.stat().st_size < 500:
                         raise RuntimeError("empty audio")
                     tmp.rename(OUT / clip_name(text))
+                    trim_tail(OUT / clip_name(text))
                     print(f"[{i + 1}/{len(todo)}] {text[:50]}")
                     return
                 except Exception as e:  # network hiccups: retry
@@ -80,5 +91,9 @@ if __name__ == "__main__":
     ap.add_argument("--voice", default="ru-RU-SvetlanaNeural")
     ap.add_argument("--rate", default="-8%", help="speaking speed, e.g. -10%% for slower")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--trim-existing", action="store_true", help="cut the trailing silence of clips generated earlier")
     a = ap.parse_args()
+    if a.trim_existing:
+        for f in sorted(OUT.glob("*.mp3")): trim_tail(f)
+        sys.exit(0)
     sys.exit(asyncio.run(main(a.voice, a.rate, a.workers)))

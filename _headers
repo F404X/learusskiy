@@ -5,6 +5,8 @@
   Permissions-Policy: camera=(), microphone=(self), geolocation=()
 /
   Cache-Control: no-cache, max-age=0, must-revalidate
+/audio/*
+  Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache, max-age=0, must-revalidate
 /sw.js
