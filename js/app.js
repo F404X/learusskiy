@@ -117,8 +117,9 @@
         return `<p class="eyebrow">02 · ${t("wizPrefEyebrow")}</p><h2>${t("wizPref")}</h2>
         <p class="pref__label">${t("prefTheme")}</p>
         <div class="choice-grid">${pick("data-pref-theme", "light", theme === "light", t("dark") === "Dark" ? "☀ Light" : "☀ Claro")}${pick("data-pref-theme", "dark", theme === "dark", t("dark") === "Dark" ? "☾ Dark" : "☾ Escuro")}</div>
-        <p class="pref__label">${t("prefTranslit")} <small class="muted">${t("prefTranslitHint")}</small></p>
+        <p class="pref__label">${t("prefTranslit")}</p>
         <div class="choice-grid choice-grid--3">${["auto", "on", "off"].map(v => pick("data-pref-translit", v, tl === v, t("pt_" + v))).join("")}</div>
+        <p class="muted small">${t("prefTl_" + tl)}</p>
         <p class="pref__label">${t("prefSound")}</p>
         <div class="choice-grid">${pick("data-pref-autoplay", "1", st.autoplay, t("prefAutoplayOn"))}${pick("data-pref-autoplay", "0", !st.autoplay, t("prefAutoplayOff"))}</div>
         ${RU.backup.supported() ? `<p class="pref__label">${t("prefBackup")} <small class="muted">${t("prefBackupHint")}</small></p>
