@@ -118,7 +118,7 @@ body.is-focus .topbar, body.is-focus .footer { display: none; }
 
 .f404x-credit { color: inherit; font-weight: 600; text-decoration: none; }
 .f404x-credit:hover, .f404x-credit:focus-visible { color: var(--text); }
-.f404x-mark { width: 1.3em; height: 1.3em; vertical-align: -.3em; margin-right: .35em; }
+.f404x-mark { width: 1.3em; height: 1.3em; max-width: 1.3em; max-height: 1.3em; vertical-align: -.3em; margin-right: .35em; }
 .f404x-node { fill: var(--accent); }
 
 /* ---------------- generic pieces ---------------- */
