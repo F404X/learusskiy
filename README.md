@@ -1,6 +1,6 @@
 # learusskiy
 
-Learn Russian from **А** to **Я**: an adaptive course for English and Portuguese speakers. It uses the colour scheme of the F404X portfolio.
+Learn Russian from **А** to **Я**: an adaptive course for English and Portuguese speakers. It uses the colour scheme of the <picture><source media="(prefers-color-scheme: dark)" srcset="assets/f404x-logo-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/f404x-logo-light.svg"><img src="assets/f404x-logo-light.svg" height="20" alt="F404X"></picture> F404X portfolio.
 
 Open `index.html` through any static server (for example `python3 -m http.server`). There is no build step and no dependencies.
 
